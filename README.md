@@ -1,125 +1,289 @@
-# Next.js Admin Template with TypeScript & Shadcn UI
+# Formulici - Plataforma de Autogestión de Licitaciones
 
-**Studio Admin** - Includes multiple dashboards, authentication layouts, customizable theme presets, and more.
+![Formulici Logo](./public/logo.png)
 
-<img src="https://github.com/arhamkhnz/next-shadcn-admin-dashboard/blob/main/media/dashboard.png?version=5" alt="Dashboard Screenshot">
+## 📋 Descripción
 
-Most admin templates I found, free or paid, felt cluttered, outdated, or too rigid. I built this as a cleaner alternative with features often missing in others, such as theme toggling and layout controls, while keeping the design modern, minimal, and flexible.
+**Formulici** es una plataforma digital diseñada para ayudar a los proveedores dominicanos a participar de forma más fácil, rápida y organizada en las licitaciones públicas del Gobierno de República Dominicana.
 
-I’ve taken design inspiration from various sources. If you’d like credit for something specific, feel free to open an issue or reach out.
+Con Formulici, los usuarios pueden autollenar automáticamente los formularios y declaraciones exigidas por las instituciones públicas a partir de un solo perfil de empresa. El sistema utiliza la información registrada del proveedor (RNC, razón social, representante, dirección, etc.) para generar documentos listos en PDF, con firma y sello integrados.
 
-> **View demo:** [studio admin](https://next-shadcn-admin-dashboard.vercel.app)
+## 🌟 Características Principales
 
-> [!TIP]
-> I’m also working on Nuxt.js, Svelte, and React (Vite + TanStack Router) versions of this dashboard. They’ll be live soon.
+### 🧾 Autollenado Inteligente
+- Completa automáticamente formularios oficiales usando el perfil de tu empresa
+- Plantillas actualizadas adaptadas a los formatos más usados en licitaciones dominicanas
+- Sin errores de transcripción ni campos olvidados
 
-## Features
+### 🖋️ Firma y Sello Digital
+- Firma y sello digital integrados en todos los PDFs generados
+- Documentos oficiales listos para presentar
+- Cumple con los requisitos de las instituciones públicas
 
-- Built with Next.js 16, TypeScript, Tailwind CSS v4, and Shadcn UI  
-- Responsive and mobile-friendly  
-- Customizable theme presets (light/dark modes with color schemes like Tangerine, Brutalist, and more)  
-- Flexible layouts (collapsible sidebar, variable content widths)  
-- Authentication flows and screens  
-- Prebuilt dashboards (Default, CRM, Finance) with more coming soon  
-- Role-Based Access Control (RBAC) with config-driven UI and multi-tenant support *(planned)*  
+### 📊 Panel de Control por Licitación
+Cada licitación cuenta con su propio panel donde puedes:
 
-> [!NOTE]
-> The default dashboard uses the **shadcn neutral** theme.  
-> It also includes additional color presets inspired by [Tweakcn](https://tweakcn.com):  
->
-> - Tangerine  
-> - Neo Brutalism  
-> - Soft Pop  
->
-> You can create more presets by following the same structure as the existing ones.
+- **Bitácora de Eventos**: Registra presentación, subsanaciones, adjudicaciones, etc.
+- **Gestión de Cotizaciones**: Genera y versiona cotizaciones oficiales
+- **Estados del Proceso**: Marca como Borrador, Presentada, Adjudicada o Perdida
+- **Adjudicaciones Parciales**: Registra por ítems o partidas
+- **Documentos Centralizados**: Todos los requisitos en un solo lugar
 
-> Looking for the **Next.js 15** version?  
-> Check out the [`archive/next15`](https://github.com/arhamkhnz/next-shadcn-admin-dashboard/tree/archive/next15) branch.  
-> This branch contains the setup prior to upgrading to Next 16 and the React Compiler.
+### 🔔 Gestión Inteligente
+- Recordatorios automáticos de fechas y tareas pendientes
+- Seguimiento con estados y métricas de desempeño
+- Todo en la nube: accede desde cualquier dispositivo
 
-> Looking for the **Next.js 14 + Tailwind CSS v3** version?  
-> Check out the [`archive/next14-tailwindv3`](https://github.com/arhamkhnz/next-shadcn-admin-dashboard/tree/archive/next14-tailwindv3) branch.  
-> It has a different color theme and is not actively maintained, but I try to keep it updated with major changes.  
+## 🏢 Arquitectura Multi-Tenant
 
-## Tech Stack
+Formulici está diseñado como una plataforma SaaS multi-tenant:
 
-- **Framework**: Next.js 16 (App Router), TypeScript, Tailwind CSS v4  
-- **UI Components**: Shadcn UI  
-- **Validation**: Zod  
-- **Forms & State Management**: React Hook Form, Zustand  
-- **Tables & Data Handling**: TanStack Table  
-- **Tooling & DX**: ESLint, Prettier, Husky  
+- **Empresas independientes**: Cada proveedor tiene su propio espacio aislado
+- **Múltiples usuarios**: Admin, analistas y usuarios con diferentes permisos
+- **Gestión de equipos**: Invita colaboradores y asigna roles
+- **Seguridad**: Row Level Security (RLS) con Supabase
 
-## Screens
+## 🎯 Usuarios Objetivo
 
-### Available
-- Default Dashboard  
-- CRM Dashboard  
-- Finance Dashboard  
-- Authentication (4 screens)
+- **MIPYMES** que participan en licitaciones públicas
+- **Consultores** que gestionan procesos para múltiples clientes
+- **Empresas establecidas** que buscan optimizar su proceso de licitación
+- **Proveedores del Estado** dominicano
 
-### Coming Soon
-- Analytics Dashboard  
-- eCommerce Dashboard  
-- Academy Dashboard  
-- Logistics Dashboard  
-- Email Page  
-- Chat Page  
-- Calendar Page  
-- Kanban Board  
-- Invoice Page  
-- Users Management  
-- Roles Management  
+## 🛠️ Stack Tecnológico
 
-## Colocation File System Architecture
+- **Framework**: Next.js 16, React 19, TypeScript
+- **UI**: Tailwind CSS, shadcn/ui
+- **Backend**: Supabase (PostgreSQL)
+- **Autenticación**: Supabase Auth con RLS
+- **Validaciones**: Zod
+- **Formularios**: React Hook Form
+- **Generación de PDFs**: (Por implementar)
 
-This project follows a **colocation-based architecture** each feature keeps its own pages, components, and logic inside its route folder.  
-Shared UI, hooks, and configuration live at the top level, making the codebase modular, scalable, and easier to maintain as the app grows.
+## 📁 Estructura de Base de Datos
 
-For a full breakdown of the structure with examples, see the [Next Colocation Template](https://github.com/arhamkhnz/next-colocation-template).
+### Tablas Principales
 
-## Getting Started
+#### `empresas`
+Información legal del proveedor:
+- RNC (formato validado: XXX-XXXXX-X)
+- Tipo de empresa (SRL, EIRL, S.A., Persona Física)
+- Representante legal y cédula
+- Datos de contacto
 
-You can run this project locally, or deploy it instantly with Vercel.
+#### `perfiles`
+Usuarios del sistema:
+- Nombre completo
+- Teléfono (formato E.164)
+- Rol (Dueño, Admin, Analista, Usuario)
+- Relación con empresa
 
-### Deploy with Vercel
+#### `usuarios_empresa`
+Relación muchos a muchos:
+- Un usuario puede pertenecer a múltiples empresas
+- Cada relación tiene su propio rol
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Farhamkhnz%2Fnext-shadcn-admin-dashboard)
+#### `invitaciones`
+Sistema de invitaciones:
+- Tokens únicos con expiración
+- Gestión de roles asignados
 
-_Deploy your own copy with one click._
+## 🚀 Inicio Rápido
 
-### Run locally
+### Requisitos Previos
 
-1. **Clone the repository**
+- Node.js 18+
+- npm o pnpm
+- Cuenta de Supabase
+
+### Instalación
+
+1. **Clona el repositorio**
    ```bash
-   git clone https://github.com/arhamkhnz/next-shadcn-admin-dashboard.git
-   ```
-   
-2. **Navigate into the project**
-   ```bash
-    cd next-shadcn-admin-dashboard
-   ```
-   
-3. **Install dependencies**
-   ```bash
-    npm install
+   git clone [url-del-repo]
+   cd formulici
    ```
 
-4. **Start the development server**
+2. **Instala dependencias**
+   ```bash
+   npm install
+   ```
+
+3. **Configura Supabase**
+   - Sigue la guía en [SETUP_SUPABASE.md](./SETUP_SUPABASE.md)
+   - Ejecuta la migración de base de datos
+   - Configura las variables de entorno
+
+4. **Configura variables de entorno**
+   ```bash
+   cp .env.local.example .env.local
+   ```
+
+   Edita `.env.local`:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=tu-url-de-supabase
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-anon-key
+   ```
+
+5. **Ejecuta el servidor de desarrollo**
    ```bash
    npm run dev
    ```
 
-Your app will be running at [http://localhost:3000](http://localhost:3000)
+6. **Abre tu navegador**
+   ```
+   http://localhost:3000
+   ```
+
+## 📖 Flujos de Usuario
+
+### Registro como Dueño de Empresa
+
+1. Visita `/auth/v1/register`
+2. Completa datos personales
+3. Selecciona rol "Dueño"
+4. Confirma tu email
+5. Completa datos de la empresa
+6. ¡Comienza a usar Formulici!
+
+### Registro como Analista
+
+1. Visita `/auth/v1/register`
+2. Completa datos personales
+3. Selecciona rol "Analista"
+4. Confirma tu email
+5. Espera invitación del administrador
+6. Acepta la invitación
+7. Accede a la empresa
+
+### Invitar Usuarios (Admin/Dueño)
+
+1. Ve a Configuración → Usuarios
+2. Haz clic en "Invitar Usuario"
+3. Ingresa email y selecciona rol
+4. El usuario recibirá un email de invitación
+5. Al aceptar, se unirá automáticamente
+
+## 🔐 Roles y Permisos
+
+### Jerarquía de Roles
+
+1. **Dueño** (nivel 4)
+   - Acceso completo a todo
+   - Puede crear y eliminar la empresa
+   - Gestiona todos los usuarios
+   - Asigna cualquier rol
+
+2. **Admin** (nivel 3)
+   - Gestiona usuarios (excepto Dueños)
+   - Actualiza datos de empresa
+   - Invita nuevos usuarios
+   - Gestiona licitaciones
+
+3. **Analista** (nivel 2)
+   - Crea y gestiona licitaciones
+   - Genera documentos
+   - Registra eventos en bitácora
+   - Acceso de lectura amplio
+
+4. **Usuario** (nivel 1)
+   - Acceso básico
+   - Visualiza información
+   - No puede gestionar usuarios
+
+## 📂 Estructura del Proyecto
+
+```
+formulici/
+├── src/
+│   ├── app/
+│   │   ├── (main)/
+│   │   │   └── auth/
+│   │   │       ├── v1/
+│   │   │       │   ├── login/
+│   │   │       │   └── register/
+│   │   │       └── _components/
+│   │   ├── onboarding/
+│   │   │   ├── empresa/
+│   │   │   └── bienvenida/
+│   │   └── auth/
+│   │       └── callback/
+│   ├── components/
+│   │   └── ui/
+│   ├── lib/
+│   │   ├── supabase/
+│   │   ├── auth/
+│   │   ├── actions/
+│   │   └── validations/
+│   └── types/
+├── supabase/
+│   └── migrations/
+├── public/
+│   └── logo.png
+└── docs/
+```
+
+## 🧪 Testing
+
+```bash
+# Ejecutar tests
+npm test
+
+# Tests con cobertura
+npm run test:coverage
+
+# Tests en modo watch
+npm run test:watch
+```
+
+## 📝 Validaciones Específicas
+
+### RNC Dominicano
+- Formato: `XXX-XXXXX-X` o `XXX-XXXXXX-X`
+- Regex: `^\d{3}-\d{5,8}-\d{1}$`
+
+### Cédula Dominicana
+- Formato: `XXX-XXXXXXX-X`
+- Regex: `^\d{3}-\d{7}-\d{1}$`
+
+### Teléfono
+- Formato: E.164 internacional
+- Ejemplo: `+1 809 555 1234`
+- Regex: `^\+?[1-9]\d{1,14}$`
+
+## 🔄 Próximas Funcionalidades
+
+- [ ] Gestión de licitaciones
+- [ ] Generación de PDFs con plantillas
+- [ ] Sistema de firma digital
+- [ ] Bitácora de eventos
+- [ ] Cotizaciones y versiones
+- [ ] Dashboard con métricas
+- [ ] Recordatorios automáticos
+- [ ] Sistema de notificaciones
+- [ ] Integración con portal de compras
+- [ ] App móvil
+
+## 🤝 Contribución
+
+Las contribuciones son bienvenidas. Por favor:
+
+1. Fork del proyecto
+2. Crea una rama feature (`git checkout -b feature/AmazingFeature`)
+3. Commit de cambios (`git commit -m 'Add: amazing feature'`)
+4. Push a la rama (`git push origin feature/AmazingFeature`)
+5. Abre un Pull Request
+
+## 📄 Licencia
+
+Este proyecto es privado y propietario.
+
+## 📧 Contacto
+
+Para soporte o consultas:
+- Email: soporte@formulici.com
+- Web: www.formulici.com
 
 ---
 
-> [!IMPORTANT]  
-> This project is updated frequently. If you’re working from a fork or an older clone, pull the latest changes before syncing. Some updates may include breaking changes.
-
----
-
-Contributions are welcome. Feel free to open issues, feature requests, or start a discussion.
-
-
-**Happy Vibe Coding!**
+**Formulici** - Simplificando el acceso a las licitaciones públicas en República Dominicana 🇩🇴

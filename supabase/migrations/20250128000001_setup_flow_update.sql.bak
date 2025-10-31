@@ -1,0 +1,306 @@
+-- =====================================================
+-- ACTUALIZACIÓN DE SCHEMA PARA NUEVO FLUJO DE REGISTRO
+-- =====================================================
+
+-- Actualizar el enum de roles para incluir roles más específicos
+ALTER TYPE rol_usuario_enum ADD VALUE IF NOT EXISTS 'owner';
+ALTER TYPE rol_usuario_enum ADD VALUE IF NOT EXISTS 'admin';
+ALTER TYPE rol_usuario_enum ADD VALUE IF NOT EXISTS 'analista';
+ALTER TYPE rol_usuario_enum ADD VALUE IF NOT EXISTS 'viewer';
+
+-- =====================================================
+-- ACTUALIZAR TABLA: invitaciones
+-- Agregar campos necesarios para el nuevo flujo
+-- =====================================================
+
+-- Agregar campo estado si no existe
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name='invitaciones' AND column_name='estado'
+  ) THEN
+    ALTER TABLE invitaciones ADD COLUMN estado TEXT DEFAULT 'pendiente'
+      CHECK (estado IN ('pendiente', 'aceptada', 'rechazada', 'expirada'));
+  END IF;
+END $$;
+
+-- Agregar campo fecha_aceptacion si no existe
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name='invitaciones' AND column_name='fecha_aceptacion'
+  ) THEN
+    ALTER TABLE invitaciones ADD COLUMN fecha_aceptacion TIMESTAMP WITH TIME ZONE;
+  END IF;
+END $$;
+
+-- Agregar campo rol_asignado si no existe
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name='invitaciones' AND column_name='rol_asignado'
+  ) THEN
+    ALTER TABLE invitaciones ADD COLUMN rol_asignado rol_usuario_enum;
+  END IF;
+END $$;
+
+-- Actualizar campo 'aceptada' existente para migrar a 'estado'
+UPDATE invitaciones
+SET estado = CASE
+  WHEN aceptada = TRUE THEN 'aceptada'
+  ELSE 'pendiente'
+END
+WHERE estado IS NULL;
+
+-- =====================================================
+-- TABLA: solicitudes_acceso
+-- Para gestionar solicitudes de acceso por RNC
+-- =====================================================
+CREATE TABLE IF NOT EXISTS solicitudes_acceso (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  usuario_id UUID REFERENCES perfiles(id) ON DELETE CASCADE NOT NULL,
+  empresa_id UUID REFERENCES empresas(id) ON DELETE CASCADE NOT NULL,
+  mensaje TEXT,
+  estado TEXT DEFAULT 'pendiente' CHECK (estado IN ('pendiente', 'aprobada', 'rechazada')),
+  rol_asignado rol_usuario_enum,
+  aprobado_por UUID REFERENCES perfiles(id),
+  fecha_aprobacion TIMESTAMP WITH TIME ZONE,
+
+  -- Metadatos
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW()),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW()),
+
+  -- Un usuario solo puede tener una solicitud activa por empresa
+  UNIQUE(usuario_id, empresa_id)
+);
+
+-- =====================================================
+-- ÍNDICES para solicitudes_acceso
+-- =====================================================
+CREATE INDEX IF NOT EXISTS idx_solicitudes_usuario ON solicitudes_acceso(usuario_id);
+CREATE INDEX IF NOT EXISTS idx_solicitudes_empresa ON solicitudes_acceso(empresa_id);
+CREATE INDEX IF NOT EXISTS idx_solicitudes_estado ON solicitudes_acceso(estado);
+
+-- =====================================================
+-- TRIGGER para updated_at en solicitudes_acceso
+-- =====================================================
+CREATE TRIGGER update_solicitudes_acceso_updated_at
+  BEFORE UPDATE ON solicitudes_acceso
+  FOR EACH ROW
+  EXECUTE FUNCTION update_updated_at_column();
+
+-- =====================================================
+-- ROW LEVEL SECURITY para solicitudes_acceso
+-- =====================================================
+ALTER TABLE solicitudes_acceso ENABLE ROW LEVEL SECURITY;
+
+-- Los usuarios pueden ver sus propias solicitudes
+CREATE POLICY "Los usuarios pueden ver sus propias solicitudes"
+  ON solicitudes_acceso FOR SELECT
+  USING (
+    usuario_id = auth.uid()
+    OR
+    empresa_id IN (
+      SELECT empresa_id FROM usuarios_empresa
+      WHERE usuario_id = auth.uid()
+      AND rol IN ('Dueño', 'Admin', 'owner', 'admin')
+      AND activo = TRUE
+    )
+  );
+
+-- Los usuarios autenticados pueden crear solicitudes
+CREATE POLICY "Los usuarios pueden crear solicitudes"
+  ON solicitudes_acceso FOR INSERT
+  WITH CHECK (usuario_id = auth.uid());
+
+-- Solo admins/owners pueden actualizar solicitudes (aprobar/rechazar)
+CREATE POLICY "Admins pueden actualizar solicitudes"
+  ON solicitudes_acceso FOR UPDATE
+  USING (
+    empresa_id IN (
+      SELECT empresa_id FROM usuarios_empresa
+      WHERE usuario_id = auth.uid()
+      AND rol IN ('Dueño', 'Admin', 'owner', 'admin')
+      AND activo = TRUE
+    )
+  );
+
+-- =====================================================
+-- FUNCIÓN: Generar token único para invitaciones
+-- =====================================================
+CREATE OR REPLACE FUNCTION generate_invite_token()
+RETURNS TEXT AS $$
+DECLARE
+  token TEXT;
+  exists_token BOOLEAN;
+BEGIN
+  LOOP
+    -- Generar token aleatorio de 32 caracteres
+    token := encode(gen_random_bytes(24), 'base64');
+    token := replace(token, '/', '_');
+    token := replace(token, '+', '-');
+    token := replace(token, '=', '');
+
+    -- Verificar si el token ya existe
+    SELECT EXISTS(SELECT 1 FROM invitaciones WHERE invitaciones.token = token) INTO exists_token;
+
+    -- Si no existe, salir del loop
+    EXIT WHEN NOT exists_token;
+  END LOOP;
+
+  RETURN token;
+END;
+$$ LANGUAGE plpgsql;
+
+-- =====================================================
+-- FUNCIÓN: Crear invitación automáticamente
+-- =====================================================
+CREATE OR REPLACE FUNCTION crear_invitacion(
+  p_empresa_id UUID,
+  p_email TEXT,
+  p_rol rol_usuario_enum,
+  p_dias_expiracion INTEGER DEFAULT 7
+)
+RETURNS TABLE(token TEXT, url TEXT) AS $$
+DECLARE
+  v_token TEXT;
+  v_invitado_por UUID;
+BEGIN
+  -- Obtener el usuario actual
+  v_invitado_por := auth.uid();
+
+  -- Verificar que el usuario sea admin/owner de la empresa
+  IF NOT is_admin_or_owner(v_invitado_por, p_empresa_id) THEN
+    RAISE EXCEPTION 'No tienes permisos para crear invitaciones';
+  END IF;
+
+  -- Generar token único
+  v_token := generate_invite_token();
+
+  -- Insertar invitación
+  INSERT INTO invitaciones (
+    empresa_id,
+    email,
+    rol,
+    rol_asignado,
+    token,
+    invitado_por,
+    estado,
+    fecha_expiracion
+  ) VALUES (
+    p_empresa_id,
+    p_email,
+    p_rol,
+    p_rol,
+    v_token,
+    v_invitado_por,
+    'pendiente',
+    TIMEZONE('utc', NOW()) + (p_dias_expiracion || ' days')::INTERVAL
+  )
+  ON CONFLICT (email, empresa_id)
+  DO UPDATE SET
+    token = v_token,
+    rol = p_rol,
+    rol_asignado = p_rol,
+    estado = 'pendiente',
+    fecha_expiracion = TIMEZONE('utc', NOW()) + (p_dias_expiracion || ' days')::INTERVAL;
+
+  -- Retornar token y URL
+  RETURN QUERY SELECT
+    v_token,
+    'https://formulici.com/setup/join?invite=' || v_token;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- =====================================================
+-- FUNCIÓN: Aprobar solicitud de acceso
+-- =====================================================
+CREATE OR REPLACE FUNCTION aprobar_solicitud_acceso(
+  p_solicitud_id UUID,
+  p_rol_asignado rol_usuario_enum
+)
+RETURNS BOOLEAN AS $$
+DECLARE
+  v_solicitud RECORD;
+  v_aprobador UUID;
+BEGIN
+  v_aprobador := auth.uid();
+
+  -- Obtener información de la solicitud
+  SELECT * INTO v_solicitud
+  FROM solicitudes_acceso
+  WHERE id = p_solicitud_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Solicitud no encontrada';
+  END IF;
+
+  -- Verificar que el usuario sea admin/owner de la empresa
+  IF NOT is_admin_or_owner(v_aprobador, v_solicitud.empresa_id) THEN
+    RAISE EXCEPTION 'No tienes permisos para aprobar solicitudes';
+  END IF;
+
+  -- Actualizar el perfil del usuario solicitante
+  UPDATE perfiles
+  SET
+    empresa_id = v_solicitud.empresa_id,
+    rol = p_rol_asignado
+  WHERE id = v_solicitud.usuario_id;
+
+  -- Crear relación usuario-empresa
+  INSERT INTO usuarios_empresa (usuario_id, empresa_id, rol, activo)
+  VALUES (v_solicitud.usuario_id, v_solicitud.empresa_id, p_rol_asignado, TRUE)
+  ON CONFLICT (usuario_id, empresa_id)
+  DO UPDATE SET rol = p_rol_asignado, activo = TRUE;
+
+  -- Actualizar estado de la solicitud
+  UPDATE solicitudes_acceso
+  SET
+    estado = 'aprobada',
+    rol_asignado = p_rol_asignado,
+    aprobado_por = v_aprobador,
+    fecha_aprobacion = TIMEZONE('utc', NOW())
+  WHERE id = p_solicitud_id;
+
+  RETURN TRUE;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- =====================================================
+-- ACTUALIZAR FUNCIÓN: handle_new_user
+-- Para no asignar rol por defecto (nuevo flujo)
+-- =====================================================
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.perfiles (id, nombre_completo, telefono)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'nombre_completo', ''),
+    COALESCE(NEW.raw_user_meta_data->>'telefono', '')
+  );
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- =====================================================
+-- ACTUALIZAR POLÍTICAS: Permitir búsqueda de empresas por RNC
+-- =====================================================
+
+-- Permitir que usuarios autenticados busquen empresas por RNC
+CREATE POLICY "Usuarios pueden buscar empresas por RNC"
+  ON empresas FOR SELECT
+  USING (
+    auth.uid() IS NOT NULL
+  );
+
+-- =====================================================
+-- COMENTARIOS Y DOCUMENTACIÓN
+-- =====================================================
+COMMENT ON TABLE solicitudes_acceso IS 'Solicitudes de usuarios para unirse a empresas mediante RNC';
+COMMENT ON FUNCTION crear_invitacion IS 'Crea una invitación para que un usuario se una a una empresa';
+COMMENT ON FUNCTION aprobar_solicitud_acceso IS 'Aprueba una solicitud de acceso y asigna el usuario a la empresa';
+COMMENT ON FUNCTION generate_invite_token IS 'Genera un token único para invitaciones';

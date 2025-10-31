@@ -15,6 +15,8 @@ import {
   Banknote,
   Gauge,
   GraduationCap,
+  Stamp,
+  Gavel,
   type LucideIcon,
 } from "lucide-react";
 
@@ -45,7 +47,29 @@ export interface NavGroup {
 
 export const sidebarItems: NavGroup[] = [
   {
+    id: 0,
+    label: "Configuración",
+    items: [
+      {
+        title: "Identidad visual",
+        url: "/setup/branding",
+        icon: Stamp,
+      },
+    ],
+  },
+  {
     id: 1,
+    label: "Operación",
+    items: [
+      {
+        title: "Licitaciones",
+        url: "/tenders",
+        icon: Gavel,
+      },
+    ],
+  },
+  {
+    id: 2,
     label: "Dashboards",
     items: [
       {
@@ -90,7 +114,7 @@ export const sidebarItems: NavGroup[] = [
     ],
   },
   {
-    id: 2,
+    id: 3,
     label: "Pages",
     items: [
       {
@@ -149,7 +173,7 @@ export const sidebarItems: NavGroup[] = [
     ],
   },
   {
-    id: 3,
+    id: 4,
     label: "Misc",
     items: [
       {

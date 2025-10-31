@@ -1,43 +1,78 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-
-const FormSchema = z
-  .object({
-    email: z.string().email({ message: "Please enter a valid email address." }),
-    password: z.string().min(6, { message: "Password must be at least 6 characters." }),
-    confirmPassword: z.string().min(6, { message: "Confirm Password must be at least 6 characters." }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match.",
-    path: ["confirmPassword"],
-  });
+import { createClient } from "@/lib/supabase/client";
+import { registroUsuarioSchema, type RegistroUsuarioInput } from "@/lib/validations/auth";
 
 export function RegisterForm() {
-  const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const supabase = createClient();
+
+  const form = useForm<RegistroUsuarioInput>({
+    resolver: zodResolver(registroUsuarioSchema),
     defaultValues: {
+      nombre_completo: "",
       email: "",
       password: "",
       confirmPassword: "",
+      telefono: "",
     },
   });
 
-  const onSubmit = async (data: z.infer<typeof FormSchema>) => {
-    toast("You submitted the following values", {
-      description: (
-        <pre className="mt-2 w-[320px] rounded-md bg-neutral-950 p-4">
-          <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
-    });
+  const onSubmit = async (data: RegistroUsuarioInput) => {
+    setIsLoading(true);
+
+    try {
+      const { error, data: authData } = await supabase.auth.signUp({
+        email: data.email,
+        password: data.password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: {
+            nombre_completo: data.nombre_completo,
+            telefono: data.telefono || null,
+          },
+        },
+      });
+
+      if (error) {
+        console.error("Error en signup:", error);
+        toast.error("Error en el registro", {
+          description: error.message,
+        });
+        return;
+      }
+
+      console.log("Usuario creado:", authData.user?.id);
+
+      toast.success("¡Registro exitoso!", {
+        description: "Ahora configura tu cuenta para comenzar.",
+      });
+
+      // Esperar un momento para que el trigger de Supabase cree el perfil
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      // Redirigir a la página de setup para elegir crear o unirse a empresa
+      console.log("Redirigiendo a /setup");
+      router.push("/setup");
+      router.refresh();
+    } catch (error) {
+      console.error("Error inesperado:", error);
+      toast.error("Ocurrió un error inesperado", {
+        description: "Por favor intenta de nuevo más tarde.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -45,36 +80,76 @@ export function RegisterForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
-          name="email"
+          name="nombre_completo"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email Address</FormLabel>
+              <FormLabel>Nombre Completo</FormLabel>
               <FormControl>
-                <Input id="email" type="email" placeholder="you@example.com" autoComplete="email" {...field} />
+                <Input
+                  id="nombre_completo"
+                  type="text"
+                  placeholder="Pablo Holguín"
+                  autoComplete="name"
+                  {...field}
+                />
               </FormControl>
+              <FormDescription>Este nombre se usará en emails y bitácora</FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
+
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email</FormLabel>
+              <FormControl>
+                <Input id="email" type="email" placeholder="ejemplo@ithesk.do" autoComplete="email" {...field} />
+              </FormControl>
+              <FormDescription>Tu email principal de autenticación</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="telefono"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Teléfono (Opcional)</FormLabel>
+              <FormControl>
+                <Input id="telefono" type="tel" placeholder="+1 809 555 1234" autoComplete="tel" {...field} />
+              </FormControl>
+              <FormDescription>Formato internacional (E.164)</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <FormField
           control={form.control}
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
+              <FormLabel>Contraseña</FormLabel>
               <FormControl>
                 <Input id="password" type="password" placeholder="••••••••" autoComplete="new-password" {...field} />
               </FormControl>
+              <FormDescription>Mínimo 8 caracteres, con mayúsculas, minúsculas y números</FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="confirmPassword"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Confirm Password</FormLabel>
+              <FormLabel>Confirmar Contraseña</FormLabel>
               <FormControl>
                 <Input
                   id="confirmPassword"
@@ -88,8 +163,9 @@ export function RegisterForm() {
             </FormItem>
           )}
         />
-        <Button className="w-full" type="submit">
-          Register
+
+        <Button className="w-full" type="submit" disabled={isLoading}>
+          {isLoading ? "Registrando..." : "Registrarse"}
         </Button>
       </form>
     </Form>
