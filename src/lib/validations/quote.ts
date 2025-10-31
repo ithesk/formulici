@@ -62,10 +62,7 @@ export const quoteSchema = z.object({
   lines: z
     .array(quoteLineSchema)
     .min(1, "Debe agregar al menos una línea de producto")
-    .refine(
-      (lines) => lines.every((line) => line.quantity > 0),
-      "Todas las líneas deben tener una cantidad mayor a 0"
-    ),
+    .refine((lines) => lines.every((line) => line.quantity > 0), "Todas las líneas deben tener una cantidad mayor a 0"),
 });
 
 export type Quote = z.infer<typeof quoteSchema>;
@@ -99,7 +96,7 @@ export const quoteFormSchema = z.object({
           .default(0),
         taxRate: z.number().min(0).max(100).default(18),
         unit: z.string().optional(),
-      })
+      }),
     )
     .min(1, "Debe agregar al menos una línea de producto"),
 });

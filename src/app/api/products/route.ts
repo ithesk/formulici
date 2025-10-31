@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+
 import { createClient } from "@/lib/supabase/server";
 import { getUserEmpresaId } from "@/lib/utils/auth-helpers";
 import { createProductSchema, searchProductsSchema } from "@/lib/validations/product";
@@ -40,10 +41,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!validation.success) {
-      return NextResponse.json(
-        { error: "Parámetros inválidos", details: validation.error.flatten() },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Parámetros inválidos", details: validation.error.flatten() }, { status: 400 });
     }
 
     // Construir query
@@ -56,9 +54,7 @@ export async function GET(request: NextRequest) {
 
     // Filtrar por búsqueda
     if (search) {
-      query = query.or(
-        `nombre.ilike.%${search}%,descripcion.ilike.%${search}%,codigo_unspsc.ilike.%${search}%`
-      );
+      query = query.or(`nombre.ilike.%${search}%,descripcion.ilike.%${search}%,codigo_unspsc.ilike.%${search}%`);
     }
 
     // Filtrar por activo
@@ -70,10 +66,7 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       console.error("[GET /api/products] Error fetching products:", error);
-      return NextResponse.json(
-        { error: "Error al buscar productos", details: error.message },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "Error al buscar productos", details: error.message }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -84,10 +77,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("[GET /api/products] Unexpected error:", error);
-    return NextResponse.json(
-      { error: "Error inesperado al buscar productos" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error inesperado al buscar productos" }, { status: 500 });
   }
 }
 
@@ -119,10 +109,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!validation.success) {
-      return NextResponse.json(
-        { error: "Datos inválidos", details: validation.error.flatten() },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Datos inválidos", details: validation.error.flatten() }, { status: 400 });
     }
 
     const productData = validation.data;
@@ -146,18 +133,12 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       console.error("[POST /api/products] Error creating product:", error);
-      return NextResponse.json(
-        { error: "Error al crear producto", details: error.message },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "Error al crear producto", details: error.message }, { status: 500 });
     }
 
     return NextResponse.json({ data: product as Product }, { status: 201 });
   } catch (error) {
     console.error("[POST /api/products] Unexpected error:", error);
-    return NextResponse.json(
-      { error: "Error inesperado al crear producto" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error inesperado al crear producto" }, { status: 500 });
   }
 }

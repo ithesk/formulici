@@ -35,7 +35,7 @@ export default function LoginV1() {
             <LoginForm />
             <p className="text-muted-foreground text-center text-xs">
               ¿No tienes una cuenta?{" "}
-              <Link href="register" className="text-primary hover:underline font-medium">
+              <Link href="register" className="text-primary font-medium hover:underline">
                 Regístrate aquí
               </Link>
             </p>

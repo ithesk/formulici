@@ -1,24 +1,19 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useFieldArray, useFormContext, Controller } from "react-hook-form";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+
 import { Autocomplete, TextField } from "@mui/material";
 import { Trash2, Plus, Copy } from "lucide-react";
+import { useFieldArray, useFormContext, Controller } from "react-hook-form";
+import { toast } from "sonner";
+
 import { CreateProductDialog } from "@/components/quotes/create-product-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { debounce } from "@/lib/utils";
 import { calculateLineTotal, formatCurrency } from "@/lib/utils/calculations";
 import type { Product } from "@/lib/validations/quote";
-import { toast } from "sonner";
-import { debounce } from "@/lib/utils";
 
 interface ProductOption extends Product {
   isCreateNew?: boolean;
@@ -59,7 +54,12 @@ export function ProductServiceTable({
   minLines = 1,
   className = "",
 }: ProductServiceTableProps) {
-  const { control, watch, setValue, formState: { errors } } = useFormContext<any>();
+  const {
+    control,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useFormContext<any>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: fieldName,
@@ -122,7 +122,7 @@ export function ProductServiceTable({
         setLoadingProducts((prev) => ({ ...prev, [lineIndex]: false }));
       }
     }, 300),
-    []
+    [],
   );
 
   const handleProductSearch = (lineIndex: number, value: string) => {
@@ -189,7 +189,7 @@ export function ProductServiceTable({
 
   const handleRemoveLine = (index: number) => {
     if (fields.length <= minLines) {
-      toast.error(`Debe mantener al menos ${minLines} línea${minLines > 1 ? 's' : ''}`);
+      toast.error(`Debe mantener al menos ${minLines} línea${minLines > 1 ? "s" : ""}`);
       return;
     }
     remove(index);
@@ -225,12 +225,8 @@ export function ProductServiceTable({
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50">
-                <TableHead className={showUnspscCode ? "w-[30%]" : "w-[35%]"}>
-                  Producto/Servicio
-                </TableHead>
-                {showUnspscCode && (
-                  <TableHead className="w-[12%]">Código UNSPSC</TableHead>
-                )}
+                <TableHead className={showUnspscCode ? "w-[30%]" : "w-[35%]"}>Producto/Servicio</TableHead>
+                {showUnspscCode && <TableHead className="w-[12%]">Código UNSPSC</TableHead>}
                 <TableHead className="w-[10%]">Unidad</TableHead>
                 <TableHead className="w-[10%]">Cantidad</TableHead>
                 <TableHead className="w-[12%]">Precio Unit.</TableHead>
@@ -249,9 +245,7 @@ export function ProductServiceTable({
                       render={({ field: { value, onChange } }) => (
                         <Autocomplete
                           options={productOptions[index] || []}
-                          getOptionLabel={(option) =>
-                            typeof option === "string" ? option : option.name
-                          }
+                          getOptionLabel={(option) => (typeof option === "string" ? option : option.name)}
                           loading={loadingProducts[index]}
                           onInputChange={(_, newValue) => {
                             onChange(newValue);
@@ -272,19 +266,11 @@ export function ProductServiceTable({
                           renderOption={(props, option) => (
                             <li {...props}>
                               <div className="flex flex-col">
-                                <span
-                                  className={
-                                    option.isCreateNew
-                                      ? "font-medium text-blue-600"
-                                      : "font-medium"
-                                  }
-                                >
+                                <span className={option.isCreateNew ? "font-medium text-blue-600" : "font-medium"}>
                                   {option.name}
                                 </span>
                                 {option.description && !option.isCreateNew && (
-                                  <span className="text-xs text-gray-500">
-                                    {option.description}
-                                  </span>
+                                  <span className="text-xs text-gray-500">{option.description}</span>
                                 )}
                               </div>
                             </li>
@@ -398,9 +384,7 @@ export function ProductServiceTable({
                   </TableCell>
 
                   <TableCell>
-                    <span className="font-semibold text-gray-900">
-                      {formatCurrency(getLineTotal(index))}
-                    </span>
+                    <span className="font-semibold text-gray-900">{formatCurrency(getLineTotal(index))}</span>
                   </TableCell>
 
                   <TableCell className="text-right">
@@ -433,12 +417,7 @@ export function ProductServiceTable({
         </div>
 
         <div className="border-t bg-gray-50 p-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleAddLine}
-            className="w-full border-dashed"
-          >
+          <Button type="button" variant="outline" onClick={handleAddLine} className="w-full border-dashed">
             <Plus className="mr-2 h-4 w-4" />
             Añadir Ítem
           </Button>

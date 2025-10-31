@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 import { getUserEmpresaId } from "@/lib/utils/auth-helpers";
+
 import { TenderForm } from "../_components/tender-form";
 
 export default async function TenderCreatePage() {
@@ -34,11 +35,6 @@ export default async function TenderCreatePage() {
   const defaultResponsableId = responsables.some((responsable) => responsable.id === user.id) ? user.id : undefined;
 
   return (
-    <TenderForm
-      mode="create"
-      orgId={orgId}
-      responsables={responsables}
-      defaultResponsableId={defaultResponsableId}
-    />
+    <TenderForm mode="create" orgId={orgId} responsables={responsables} defaultResponsableId={defaultResponsableId} />
   );
 }

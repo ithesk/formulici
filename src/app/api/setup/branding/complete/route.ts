@@ -33,29 +33,17 @@ export async function POST(request: NextRequest) {
     .eq("org_id", orgId);
 
   if (countError) {
-    return NextResponse.json(
-      { error: "No se pudo validar los assets", details: countError.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "No se pudo validar los assets", details: countError.message }, { status: 500 });
   }
 
   if ((count ?? 0) < 3) {
-    return NextResponse.json(
-      { error: "Debes cargar logo, firma y sello antes de continuar." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Debes cargar logo, firma y sello antes de continuar." }, { status: 400 });
   }
 
-  const { error } = await supabase
-    .from("empresas")
-    .update({ branding_completed: true })
-    .eq("id", orgId);
+  const { error } = await supabase.from("empresas").update({ branding_completed: true }).eq("id", orgId);
 
   if (error) {
-    return NextResponse.json(
-      { error: "No se pudo actualizar la empresa", details: error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "No se pudo actualizar la empresa", details: error.message }, { status: 500 });
   }
 
   return NextResponse.json({ success: true });

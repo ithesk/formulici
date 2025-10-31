@@ -210,7 +210,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         : [];
 
       const existingIds = new Set(existingItems.map((item) => item.id));
-      const incomingIds = new Set(payload.items.filter((item: TenderItemInput) => item.id).map((item: TenderItemInput) => item.id as string));
+      const incomingIds = new Set(
+        payload.items.filter((item: TenderItemInput) => item.id).map((item: TenderItemInput) => item.id as string),
+      );
 
       const itemsToInsert = payload.items.filter((item: TenderItemInput) => !item.id);
       const itemsToUpdate = payload.items.filter((item: TenderItemInput) => item.id && existingIds.has(item.id));
@@ -405,11 +407,7 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
       );
     }
 
-    const { error: deleteError } = await supabase
-      .from("tenders")
-      .delete()
-      .eq("id", tenderId)
-      .eq("org_id", orgId);
+    const { error: deleteError } = await supabase.from("tenders").delete().eq("id", tenderId).eq("org_id", orgId);
 
     if (deleteError) {
       console.error("[DELETE /api/tenders/:id] Error deleting tender:", deleteError);

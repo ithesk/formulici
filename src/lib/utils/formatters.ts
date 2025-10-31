@@ -12,7 +12,7 @@
  */
 export function formatRNC(value: string): string {
   // Remove all non-digit characters
-  const digits = value.replace(/\D/g, '');
+  const digits = value.replace(/\D/g, "");
 
   // Limit to 12 digits maximum (3 + 5-8 + 1 = 9-12 total)
   const limitedDigits = digits.slice(0, 12);
@@ -45,7 +45,7 @@ export function formatRNC(value: string): string {
  */
 export function formatCedula(value: string): string {
   // Remove all non-digit characters
-  const digits = value.replace(/\D/g, '');
+  const digits = value.replace(/\D/g, "");
 
   // Limit to 11 digits maximum (3 + 7 + 1)
   const limitedDigits = digits.slice(0, 11);
@@ -69,18 +69,15 @@ export function formatCedula(value: string): string {
  * @param event - Input change event
  * @param onChange - Form field onChange handler
  */
-export function handleRNCChange(
-  event: React.ChangeEvent<HTMLInputElement>,
-  onChange: (value: string) => void
-) {
+export function handleRNCChange(event: React.ChangeEvent<HTMLInputElement>, onChange: (value: string) => void) {
   const input = event.target;
   const cursorPosition = input.selectionStart || 0;
   const oldValue = input.value;
   const newValue = formatRNC(oldValue);
 
   // Calculate how many dashes were before cursor
-  const dashesBefore = oldValue.slice(0, cursorPosition).split('-').length - 1;
-  const dashesAfter = newValue.slice(0, cursorPosition).split('-').length - 1;
+  const dashesBefore = oldValue.slice(0, cursorPosition).split("-").length - 1;
+  const dashesAfter = newValue.slice(0, cursorPosition).split("-").length - 1;
 
   // Adjust cursor position based on dash changes
   const cursorAdjustment = dashesAfter - dashesBefore;
@@ -89,10 +86,7 @@ export function handleRNCChange(
 
   // Restore cursor position after React re-render
   setTimeout(() => {
-    input.setSelectionRange(
-      cursorPosition + cursorAdjustment,
-      cursorPosition + cursorAdjustment
-    );
+    input.setSelectionRange(cursorPosition + cursorAdjustment, cursorPosition + cursorAdjustment);
   }, 0);
 }
 
@@ -103,18 +97,15 @@ export function handleRNCChange(
  * @param event - Input change event
  * @param onChange - Form field onChange handler
  */
-export function handleCedulaChange(
-  event: React.ChangeEvent<HTMLInputElement>,
-  onChange: (value: string) => void
-) {
+export function handleCedulaChange(event: React.ChangeEvent<HTMLInputElement>, onChange: (value: string) => void) {
   const input = event.target;
   const cursorPosition = input.selectionStart || 0;
   const oldValue = input.value;
   const newValue = formatCedula(oldValue);
 
   // Calculate how many dashes were before cursor
-  const dashesBefore = oldValue.slice(0, cursorPosition).split('-').length - 1;
-  const dashesAfter = newValue.slice(0, cursorPosition).split('-').length - 1;
+  const dashesBefore = oldValue.slice(0, cursorPosition).split("-").length - 1;
+  const dashesAfter = newValue.slice(0, cursorPosition).split("-").length - 1;
 
   // Adjust cursor position based on dash changes
   const cursorAdjustment = dashesAfter - dashesBefore;
@@ -123,10 +114,7 @@ export function handleCedulaChange(
 
   // Restore cursor position after React re-render
   setTimeout(() => {
-    input.setSelectionRange(
-      cursorPosition + cursorAdjustment,
-      cursorPosition + cursorAdjustment
-    );
+    input.setSelectionRange(cursorPosition + cursorAdjustment, cursorPosition + cursorAdjustment);
   }, 0);
 }
 
@@ -137,12 +125,9 @@ export function handleCedulaChange(
  * @param event - Clipboard paste event
  * @param onChange - Form field onChange handler
  */
-export function handleRNCPaste(
-  event: React.ClipboardEvent<HTMLInputElement>,
-  onChange: (value: string) => void
-) {
+export function handleRNCPaste(event: React.ClipboardEvent<HTMLInputElement>, onChange: (value: string) => void) {
   event.preventDefault();
-  const pastedText = event.clipboardData.getData('text');
+  const pastedText = event.clipboardData.getData("text");
   const formatted = formatRNC(pastedText);
   onChange(formatted);
 }
@@ -154,12 +139,9 @@ export function handleRNCPaste(
  * @param event - Clipboard paste event
  * @param onChange - Form field onChange handler
  */
-export function handleCedulaPaste(
-  event: React.ClipboardEvent<HTMLInputElement>,
-  onChange: (value: string) => void
-) {
+export function handleCedulaPaste(event: React.ClipboardEvent<HTMLInputElement>, onChange: (value: string) => void) {
   event.preventDefault();
-  const pastedText = event.clipboardData.getData('text');
+  const pastedText = event.clipboardData.getData("text");
   const formatted = formatCedula(pastedText);
   onChange(formatted);
 }

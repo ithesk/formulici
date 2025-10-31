@@ -1,16 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+
 import { useRouter } from "next/navigation";
+
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -55,24 +51,21 @@ const assetConfig: Record<
 > = {
   logo: {
     title: "Logo de la empresa",
-    description:
-      "Este logo se mostrará en el dashboard y encabezados de documentos.",
+    description: "Este logo se mostrará en el dashboard y encabezados de documentos.",
     helper: "Formatos permitidos: PNG, JPG o SVG. Máximo 1MB.",
     accept: "image/png,image/jpeg,image/svg+xml",
     recommended: "Resolución sugerida: 800×400 px, fondo transparente.",
   },
   firma: {
     title: "Firma del representante",
-    description:
-      "Firma digital aplicable en contratos y formularios oficiales.",
+    description: "Firma digital aplicable en contratos y formularios oficiales.",
     helper: "Formatos permitidos: PNG o SVG. Máximo 1MB.",
     accept: "image/png,image/svg+xml",
     recommended: "Resolución sugerida: 800×400 px, fondo transparente.",
   },
   sello: {
     title: "Sello de la empresa",
-    description:
-      "Sello corporativo para certificar documentos emitidos por Formulici.",
+    description: "Sello corporativo para certificar documentos emitidos por Formulici.",
     helper: "Formatos permitidos: PNG o SVG. Máximo 1MB.",
     accept: "image/png,image/svg+xml",
     recommended: "Resolución sugerida: 800×400 px, fondo transparente.",
@@ -100,12 +93,7 @@ type BrandingFormProps = {
   brandingCompleted: boolean;
 };
 
-export function BrandingForm({
-  orgId,
-  companyName,
-  existingAssets,
-  brandingCompleted,
-}: BrandingFormProps) {
+export function BrandingForm({ orgId, companyName, existingAssets, brandingCompleted }: BrandingFormProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
 
@@ -119,7 +107,7 @@ export function BrandingForm({
         logo: undefined,
         firma: undefined,
         sello: undefined,
-      }
+      },
     );
   }, [existingAssets]);
 
@@ -179,22 +167,19 @@ export function BrandingForm({
         return next;
       });
     },
-    [revokeObjectUrl]
+    [revokeObjectUrl],
   );
 
-  const handleNumberChange = useCallback(
-    (tipo: AssetKind, field: "ancho_mm" | "alto_mm", value: number) => {
-      setAssets((prev) => ({
-        ...prev,
-        [tipo]: {
-          ...prev[tipo],
-          [field]: Number.isNaN(value) ? prev[tipo][field] : value,
-          metadataDirty: true,
-        },
-      }));
-    },
-    []
-  );
+  const handleNumberChange = useCallback((tipo: AssetKind, field: "ancho_mm" | "alto_mm", value: number) => {
+    setAssets((prev) => ({
+      ...prev,
+      [tipo]: {
+        ...prev[tipo],
+        [field]: Number.isNaN(value) ? prev[tipo][field] : value,
+        metadataDirty: true,
+      },
+    }));
+  }, []);
 
   const handleOpacityChange = useCallback((tipo: AssetKind, value: number) => {
     setAssets((prev) => ({
@@ -209,17 +194,14 @@ export function BrandingForm({
 
   const assetEntries = useMemo(() => Object.entries(assets) as [AssetKind, AssetState][], [assets]);
 
-  const hasLocalChanges = assetEntries.some(
-    ([, state]) => state.file || state.metadataDirty
-  );
+  const hasLocalChanges = assetEntries.some(([, state]) => state.file || state.metadataDirty);
 
   const allAssetsConfigured = assetEntries.every(([, state]) => !!state.record);
 
   const handleSave = useCallback(async () => {
     setIsSaving(true);
     try {
-      const updatedRecords: Partial<Record<AssetKind, SignAsset | undefined>> =
-        {};
+      const updatedRecords: Partial<Record<AssetKind, SignAsset | undefined>> = {};
 
       for (const [tipo, state] of assetEntries) {
         if (state.file) {
@@ -273,8 +255,7 @@ export function BrandingForm({
         (Object.keys(updatedRecords) as AssetKind[]).forEach((tipo) => {
           const record = updatedRecords[tipo];
           const previousPreview = next[tipo].previewUrl;
-          const shouldResetPreview =
-            next[tipo].file && record?.archivo_url !== previousPreview;
+          const shouldResetPreview = next[tipo].file && record?.archivo_url !== previousPreview;
 
           if (shouldResetPreview) {
             revokeObjectUrl(previousPreview);
@@ -291,9 +272,7 @@ export function BrandingForm({
         return next;
       });
 
-      const completed = (["logo", "firma", "sello"] as AssetKind[]).every(
-        (tipo) => updatedRecords[tipo]
-      );
+      const completed = (["logo", "firma", "sello"] as AssetKind[]).every((tipo) => updatedRecords[tipo]);
 
       if (completed) {
         const response = await fetch("/api/setup/branding/complete", {
@@ -308,21 +287,16 @@ export function BrandingForm({
 
         if (!response.ok) {
           const error = await response.json().catch(() => ({}));
-          throw new Error(
-            error.error ?? "No se pudo marcar la empresa como configurada."
-          );
+          throw new Error(error.error ?? "No se pudo marcar la empresa como configurada.");
         }
 
         toast.success("¡Identidad visual guardada!");
         router.push("/dashboard");
       } else {
-        toast.success(
-          "Cambios guardados. Completa los tres elementos para finalizar."
-        );
+        toast.success("Cambios guardados. Completa los tres elementos para finalizar.");
       }
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Ocurrió un error inesperado.";
+      const message = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
       toast.error(message);
     } finally {
       setIsSaving(false);
@@ -338,18 +312,14 @@ export function BrandingForm({
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 md:px-8">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-bold tracking-tight">
-              Identidad visual de {companyName}
-            </h1>
+            <h1 className="text-3xl font-bold tracking-tight">Identidad visual de {companyName}</h1>
             <p className="text-muted-foreground">
-              Carga el logo, la firma del representante y el sello de tu empresa
-              para que Formulici los aplique automáticamente en los documentos
-              y formularios.
+              Carga el logo, la firma del representante y el sello de tu empresa para que Formulici los aplique
+              automáticamente en los documentos y formularios.
             </p>
             {brandingCompleted ? (
-              <p className="text-sm text-primary">
-                Ya tienes una identidad visual configurada. Puedes reemplazar los
-                archivos en cualquier momento.
+              <p className="text-primary text-sm">
+                Ya tienes una identidad visual configurada. Puedes reemplazar los archivos en cualquier momento.
               </p>
             ) : null}
           </div>
@@ -369,20 +339,18 @@ export function BrandingForm({
                   <CardContent className="space-y-6">
                     <div
                       className={cn(
-                        "border-dashed flex flex-col items-center justify-center rounded-lg border bg-muted/30 p-6 text-center transition-colors",
-                        state.previewUrl
-                          ? "border-muted"
-                          : "border-muted-foreground/40 hover:border-primary"
+                        "bg-muted/30 flex flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center transition-colors",
+                        state.previewUrl ? "border-muted" : "border-muted-foreground/40 hover:border-primary",
                       )}
                     >
                       {state.previewUrl ? (
                         <div className="flex w-full flex-col items-center gap-4">
-                          <div className="relative w-full max-w-sm overflow-hidden rounded-md border bg-background">
+                          <div className="bg-background relative w-full max-w-sm overflow-hidden rounded-md border">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={state.previewUrl}
                               alt={`Vista previa ${tipo}`}
-                              className="h-48 w-full object-contain bg-white"
+                              className="h-48 w-full bg-white object-contain"
                             />
                           </div>
                           <div className="flex flex-wrap items-center gap-3">
@@ -391,22 +359,11 @@ export function BrandingForm({
                                 type="file"
                                 accept={config.accept}
                                 className="hidden"
-                                onChange={(event) =>
-                                  handleFileChange(
-                                    tipo,
-                                    event.target.files?.[0] ?? null
-                                  )
-                                }
+                                onChange={(event) => handleFileChange(tipo, event.target.files?.[0] ?? null)}
                               />
-                              <span className="text-sm font-medium text-primary">
-                                Reemplazar archivo
-                              </span>
+                              <span className="text-primary text-sm font-medium">Reemplazar archivo</span>
                             </label>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleFileChange(tipo, null)}
-                            >
+                            <Button variant="ghost" size="sm" onClick={() => handleFileChange(tipo, null)}>
                               Quitar
                             </Button>
                           </div>
@@ -417,27 +374,16 @@ export function BrandingForm({
                             type="file"
                             accept={config.accept}
                             className="hidden"
-                            onChange={(event) =>
-                              handleFileChange(
-                                tipo,
-                                event.target.files?.[0] ?? null
-                              )
-                            }
+                            onChange={(event) => handleFileChange(tipo, event.target.files?.[0] ?? null)}
                           />
-                          <span className="text-base font-medium">
-                            Arrastra tu archivo o haz clic para subir
-                          </span>
-                          <span className="text-sm text-muted-foreground">
-                            {config.helper}
-                          </span>
+                          <span className="text-base font-medium">Arrastra tu archivo o haz clic para subir</span>
+                          <span className="text-muted-foreground text-sm">{config.helper}</span>
                         </label>
                       )}
                     </div>
 
-                    <div className="space-y-4 rounded-lg border bg-card p-4">
-                      <p className="text-sm text-muted-foreground">
-                        {config.recommended}
-                      </p>
+                    <div className="bg-card space-y-4 rounded-lg border p-4">
+                      <p className="text-muted-foreground text-sm">{config.recommended}</p>
                       <div className="grid gap-4 md:grid-cols-2">
                         <div className="space-y-2">
                           <Label htmlFor={`${tipo}-width`}>Ancho (mm)</Label>
@@ -447,13 +393,7 @@ export function BrandingForm({
                             min={10}
                             max={200}
                             value={state.ancho_mm}
-                            onChange={(event) =>
-                              handleNumberChange(
-                                tipo,
-                                "ancho_mm",
-                                Number(event.target.value)
-                              )
-                            }
+                            onChange={(event) => handleNumberChange(tipo, "ancho_mm", Number(event.target.value))}
                           />
                         </div>
                         <div className="space-y-2">
@@ -464,13 +404,7 @@ export function BrandingForm({
                             min={10}
                             max={200}
                             value={state.alto_mm}
-                            onChange={(event) =>
-                              handleNumberChange(
-                                tipo,
-                                "alto_mm",
-                                Number(event.target.value)
-                              )
-                            }
+                            onChange={(event) => handleNumberChange(tipo, "alto_mm", Number(event.target.value))}
                           />
                         </div>
                       </div>
@@ -482,13 +416,9 @@ export function BrandingForm({
                             min={0}
                             max={1}
                             step={0.05}
-                            onValueChange={(value) =>
-                              handleOpacityChange(tipo, value[0] ?? 1)
-                            }
+                            onValueChange={(value) => handleOpacityChange(tipo, value[0] ?? 1)}
                           />
-                          <span className="w-12 text-sm font-medium tabular-nums">
-                            {state.opacidad.toFixed(2)}
-                          </span>
+                          <span className="w-12 text-sm font-medium tabular-nums">{state.opacidad.toFixed(2)}</span>
                         </div>
                       </div>
                     </div>
@@ -502,14 +432,13 @@ export function BrandingForm({
             <CardHeader>
               <CardTitle>Vista previa rápida</CardTitle>
               <CardDescription>
-                Visualiza cómo se combinan el logo, la firma y el sello en un
-                documento de ejemplo.
+                Visualiza cómo se combinan el logo, la firma y el sello en un documento de ejemplo.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="rounded-lg border bg-muted/30 p-4">
-                  <div className="flex flex-col gap-4 rounded-md bg-background p-4 shadow-sm">
+                <div className="bg-muted/30 rounded-lg border p-4">
+                  <div className="bg-background flex flex-col gap-4 rounded-md p-4 shadow-sm">
                     <div className="flex items-center justify-between border-b pb-3">
                       <div className="flex items-center gap-3">
                         {assets.logo.previewUrl ? (
@@ -522,35 +451,25 @@ export function BrandingForm({
                             />
                           </div>
                         ) : (
-                          <div className="text-muted-foreground text-sm">
-                            Logo pendiente
-                          </div>
+                          <div className="text-muted-foreground text-sm">Logo pendiente</div>
                         )}
                       </div>
-                      <span className="text-sm font-semibold">
-                        Formulici • Plantilla PDF
-                      </span>
+                      <span className="text-sm font-semibold">Formulici • Plantilla PDF</span>
                     </div>
-                    <div className="space-y-3 text-sm text-muted-foreground">
+                    <div className="text-muted-foreground space-y-3 text-sm">
                       <p>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                        Phasellus ut aliquam lorem. Donec fringilla ex sed risus
-                        interdum, sed fermentum nisl hendrerit.
+                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus ut aliquam lorem. Donec
+                        fringilla ex sed risus interdum, sed fermentum nisl hendrerit.
                       </p>
                       <p>
-                        Integer non libero eu lectus dignissim tristique. Mauris
-                        laoreet quam id neque pellentesque, quis aliquam orci
-                        lacinia.
+                        Integer non libero eu lectus dignissim tristique. Mauris laoreet quam id neque pellentesque,
+                        quis aliquam orci lacinia.
                       </p>
                     </div>
                     <div className="flex flex-col gap-3 border-t pt-4 md:flex-row md:items-center md:justify-between">
                       <div className="flex flex-col">
-                        <span className="text-sm font-semibold">
-                          {companyName}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          Representante autorizado
-                        </span>
+                        <span className="text-sm font-semibold">{companyName}</span>
+                        <span className="text-muted-foreground text-xs">Representante autorizado</span>
                       </div>
                       <div className="flex items-center gap-6">
                         {assets.firma.previewUrl ? (
@@ -563,9 +482,7 @@ export function BrandingForm({
                             />
                           </div>
                         ) : (
-                          <span className="text-xs text-muted-foreground">
-                            Firma pendiente
-                          </span>
+                          <span className="text-muted-foreground text-xs">Firma pendiente</span>
                         )}
                         {assets.sello.previewUrl ? (
                           <div className="relative h-12 w-12">
@@ -577,18 +494,15 @@ export function BrandingForm({
                             />
                           </div>
                         ) : (
-                          <span className="text-xs text-muted-foreground">
-                            Sello pendiente
-                          </span>
+                          <span className="text-muted-foreground text-xs">Sello pendiente</span>
                         )}
                       </div>
                     </div>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Esta vista previa es ilustrativa. Las posiciones finales
-                  dependerán de la plantilla seleccionada y podrán ajustarse en
-                  futuras configuraciones.
+                <p className="text-muted-foreground text-xs">
+                  Esta vista previa es ilustrativa. Las posiciones finales dependerán de la plantilla seleccionada y
+                  podrán ajustarse en futuras configuraciones.
                 </p>
               </div>
             </CardContent>
@@ -596,18 +510,10 @@ export function BrandingForm({
         </div>
 
         <div className="flex flex-col-reverse gap-3 border-t pt-6 md:flex-row md:items-center md:justify-end">
-          <Button
-            variant="ghost"
-            onClick={handleSkip}
-            disabled={isSaving}
-            className="md:ml-auto"
-          >
+          <Button variant="ghost" onClick={handleSkip} disabled={isSaving} className="md:ml-auto">
             Saltar este paso
           </Button>
-          <Button
-            onClick={handleSave}
-            disabled={isSaving || (!hasLocalChanges && !allAssetsConfigured)}
-          >
+          <Button onClick={handleSave} disabled={isSaving || (!hasLocalChanges && !allAssetsConfigured)}>
             {isSaving ? "Guardando..." : "Guardar y continuar"}
           </Button>
         </div>

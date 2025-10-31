@@ -1,31 +1,32 @@
 "use client";
 
 import { useState, useCallback, useMemo, useEffect } from "react";
-import { useFieldArray, useFormContext, Controller } from "react-hook-form";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+
 import { Autocomplete, TextField } from "@mui/material";
 import { Trash2, Plus, Copy } from "lucide-react";
-import { CreateProductDialog } from "./create-product-dialog";
+import { useFieldArray, useFormContext, Controller } from "react-hook-form";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { debounce } from "@/lib/utils";
 import { calculateLineTotal, formatCurrency } from "@/lib/utils/calculations";
 import type { QuoteFormData, Product } from "@/lib/validations/quote";
-import { toast } from "sonner";
-import { debounce } from "@/lib/utils";
+
+import { CreateProductDialog } from "./create-product-dialog";
 
 interface ProductOption extends Product {
   isCreateNew?: boolean;
 }
 
 export function QuoteLinesTable() {
-  const { control, watch, setValue, formState: { errors } } = useFormContext<QuoteFormData>();
+  const {
+    control,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useFormContext<QuoteFormData>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: "lines",
@@ -88,7 +89,7 @@ export function QuoteLinesTable() {
         setLoadingProducts((prev) => ({ ...prev, [lineIndex]: false }));
       }
     }, 300),
-    []
+    [],
   );
 
   const handleProductSearch = (lineIndex: number, value: string) => {
@@ -189,18 +190,11 @@ export function QuoteLinesTable() {
                       render={({ field: { value } }) => (
                         <Autocomplete
                           options={productOptions[index] || []}
-                          getOptionLabel={(option) =>
-                            typeof option === "string" ? option : option.name
-                          }
+                          getOptionLabel={(option) => (typeof option === "string" ? option : option.name)}
                           loading={loadingProducts[index]}
                           onInputChange={(_, newValue) => handleProductSearch(index, newValue)}
                           onChange={(_, newValue) => handleProductSelect(index, newValue)}
-                          value={
-                            value
-                              ? (productOptions[index] || []).find((p) => p.id === value) ||
-                                null
-                              : null
-                          }
+                          value={value ? (productOptions[index] || []).find((p) => p.id === value) || null : null}
                           renderInput={(params) => (
                             <TextField
                               {...params}
@@ -213,19 +207,11 @@ export function QuoteLinesTable() {
                           renderOption={(props, option) => (
                             <li {...props}>
                               <div className="flex flex-col">
-                                <span
-                                  className={
-                                    option.isCreateNew
-                                      ? "font-medium text-blue-600"
-                                      : "font-medium"
-                                  }
-                                >
+                                <span className={option.isCreateNew ? "font-medium text-blue-600" : "font-medium"}>
                                   {option.name}
                                 </span>
                                 {option.description && !option.isCreateNew && (
-                                  <span className="text-xs text-gray-500">
-                                    {option.description}
-                                  </span>
+                                  <span className="text-xs text-gray-500">{option.description}</span>
                                 )}
                               </div>
                             </li>
@@ -290,9 +276,7 @@ export function QuoteLinesTable() {
                   </TableCell>
 
                   <TableCell>
-                    <span className="font-semibold text-gray-900">
-                      {formatCurrency(getLineTotal(index))}
-                    </span>
+                    <span className="font-semibold text-gray-900">{formatCurrency(getLineTotal(index))}</span>
                   </TableCell>
 
                   <TableCell className="text-right">
@@ -325,12 +309,7 @@ export function QuoteLinesTable() {
         </div>
 
         <div className="border-t bg-gray-50 p-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleAddLine}
-            className="w-full border-dashed"
-          >
+          <Button type="button" variant="outline" onClick={handleAddLine} className="w-full border-dashed">
             <Plus className="mr-2 h-4 w-4" />
             Añadir Producto
           </Button>

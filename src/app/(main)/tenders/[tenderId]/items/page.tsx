@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUserEmpresaId } from "@/lib/utils/auth-helpers";
 import type { TenderDetail } from "@/types/database";
+
 import { TenderForm } from "../../_components/tender-form";
 
 type ItemsPageProps = {

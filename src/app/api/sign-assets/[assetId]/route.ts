@@ -5,10 +5,7 @@ import { getUserEmpresaId } from "@/lib/utils/auth-helpers";
 
 const BUCKET_NAME = "sign-assets";
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ assetId: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ assetId: string }> }) {
   const { assetId } = await params;
   if (!assetId) {
     return NextResponse.json({ error: "Asset ID requerido" }, { status: 400 });
@@ -78,10 +75,7 @@ export async function PUT(
   return NextResponse.json({ data: updated });
 }
 
-export async function DELETE(
-  _request: NextRequest,
-  { params }: { params: Promise<{ assetId: string }> }
-) {
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ assetId: string }> }) {
   const { assetId } = await params;
   if (!assetId) {
     return NextResponse.json({ error: "Asset ID requerido" }, { status: 400 });

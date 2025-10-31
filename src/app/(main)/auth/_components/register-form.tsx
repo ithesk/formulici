@@ -1,8 +1,10 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+
+import { useRouter } from "next/navigation";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -59,7 +61,7 @@ export function RegisterForm() {
       });
 
       // Esperar un momento para que el trigger de Supabase cree el perfil
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
       // Redirigir a la página de setup para elegir crear o unirse a empresa
       console.log("Redirigiendo a /setup");
@@ -85,13 +87,7 @@ export function RegisterForm() {
             <FormItem>
               <FormLabel>Nombre Completo</FormLabel>
               <FormControl>
-                <Input
-                  id="nombre_completo"
-                  type="text"
-                  placeholder="Pablo Holguín"
-                  autoComplete="name"
-                  {...field}
-                />
+                <Input id="nombre_completo" type="text" placeholder="Pablo Holguín" autoComplete="name" {...field} />
               </FormControl>
               <FormDescription>Este nombre se usará en emails y bitácora</FormDescription>
               <FormMessage />

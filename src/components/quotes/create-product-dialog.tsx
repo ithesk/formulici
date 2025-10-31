@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -11,12 +15,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createProductSchema, type CreateProductInput, type Product } from "@/lib/validations/quote";
-import { toast } from "sonner";
 
 interface CreateProductDialogProps {
   open: boolean;
@@ -24,11 +26,7 @@ interface CreateProductDialogProps {
   onProductCreated: (product: Product) => void;
 }
 
-export function CreateProductDialog({
-  open,
-  onOpenChange,
-  onProductCreated,
-}: CreateProductDialogProps) {
+export function CreateProductDialog({ open, onOpenChange, onProductCreated }: CreateProductDialogProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {

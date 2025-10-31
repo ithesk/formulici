@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { GridRenderEditCellParams, useGridApiContext } from "@mui/x-data-grid";
+
 import { Autocomplete, TextField, CircularProgress, Box, Typography } from "@mui/material";
+import { GridRenderEditCellParams, useGridApiContext } from "@mui/x-data-grid";
 import { Plus } from "lucide-react";
+
 import type { Product } from "@/types/database";
+
 import { ProductCreateModal } from "./product-create-modal";
 
 interface ProductAutocompleteOption {
@@ -71,7 +74,7 @@ export function ProductAutocompleteCell(props: ProductAutocompleteCellProps) {
         setLoading(false);
       }
     },
-    [orgId]
+    [orgId],
   );
 
   // Buscar al escribir
@@ -92,10 +95,7 @@ export function ProductAutocompleteCell(props: ProductAutocompleteCellProps) {
     }
   }, []);
 
-  const handleChange = async (
-    event: React.SyntheticEvent,
-    newValue: ProductAutocompleteOption | null
-  ) => {
+  const handleChange = async (event: React.SyntheticEvent, newValue: ProductAutocompleteOption | null) => {
     console.log("[ProductAutocompleteCell] handleChange called", { newValue, id, field });
 
     if (!newValue) return;

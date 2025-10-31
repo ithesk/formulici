@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+
 import { calculateQuoteTotals, formatCurrency } from "@/lib/utils/calculations";
 import type { QuoteLine } from "@/lib/validations/quote";
 
@@ -17,7 +18,7 @@ export function TotalsBox({ lines, currency = "DOP" }: TotalsBoxProps) {
         unitPrice: line.unitPrice || 0,
         discount: line.discount || 0,
         taxRate: line.taxRate || 18,
-      }))
+      })),
     );
   }, [lines]);
 

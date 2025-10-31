@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { useFormContext } from "react-hook-form";
+
 import { Box, Paper, Stack, Typography } from "@mui/material";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useFormContext } from "react-hook-form";
+
 import { ProductServiceTable } from "@/components/shared/product-service-table";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { calculateQuoteTotals, formatCurrency } from "@/lib/utils/calculations";
 import type { CreateTenderInput } from "@/lib/validations/tender";
 
@@ -22,7 +24,7 @@ export function TenderProposalSection({ editable }: TenderProposalSectionProps) 
       cantidad: item.cantidad || 0,
       precio_unitario: item.precio_unitario || 0,
       impuestos: item.impuestos || 0,
-    }))
+    })),
   );
 
   // Calcular totales
@@ -33,7 +35,7 @@ export function TenderProposalSection({ editable }: TenderProposalSectionProps) 
         unitPrice: item.precio_unitario || 0,
         discount: 0,
         taxRate: item.impuestos || 0,
-      }))
+      })),
     );
     return totals;
   }, [itemsKey, items.length]);
@@ -43,16 +45,12 @@ export function TenderProposalSection({ editable }: TenderProposalSectionProps) 
       <CardHeader>
         <CardTitle className="text-base font-semibold">Propuesta Económica</CardTitle>
         <CardDescription>
-          Detalla cada partida ofertada. Busca productos existentes o crea nuevos. Los totales se
-          calculan automáticamente.
+          Detalla cada partida ofertada. Busca productos existentes o crea nuevos. Los totales se calculan
+          automáticamente.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <ProductServiceTable
-          fieldName="items"
-          showUnspscCode={true}
-          minLines={1}
-        />
+        <ProductServiceTable fieldName="items" showUnspscCode={true} minLines={1} />
 
         {/* Resumen de totales */}
         <Paper elevation={0} sx={{ bgcolor: "grey.50", p: 2 }}>

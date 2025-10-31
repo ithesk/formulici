@@ -1,27 +1,21 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useState, useEffect } from "react";
+
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useEffect } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Mail, Building2, CheckCircle2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Mail, Building2, CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
 import { fetchCurrentCompany } from "@/lib/utils/current-company";
 import { unirseEmpresaSchema, type UnirseEmpresaInput } from "@/lib/validations/auth";
@@ -123,7 +117,7 @@ export default function UnirseEmpresaPage() {
         .from("perfiles")
         .update({
           empresa_id: invitacion.empresa_id,
-          rol: invitacion.rol_asignado || "analista"
+          rol: invitacion.rol_asignado || "analista",
         })
         .eq("id", userId);
 
@@ -221,14 +215,12 @@ export default function UnirseEmpresaPage() {
       }
 
       // Crear solicitud de acceso
-      const { error: solicitudError } = await supabase
-        .from("solicitudes_acceso")
-        .insert({
-          usuario_id: user.id,
-          empresa_id: empresa.id,
-          mensaje: data.mensaje || null,
-          estado: "pendiente",
-        });
+      const { error: solicitudError } = await supabase.from("solicitudes_acceso").insert({
+        usuario_id: user.id,
+        empresa_id: empresa.id,
+        mensaje: data.mensaje || null,
+        estado: "pendiente",
+      });
 
       if (solicitudError) {
         console.error("Error creando solicitud:", solicitudError);
@@ -257,8 +249,8 @@ export default function UnirseEmpresaPage() {
     return (
       <div className="bg-background flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">
+          <div className="border-primary mx-auto h-12 w-12 animate-spin rounded-full border-b-2"></div>
+          <p className="text-muted-foreground mt-4">
             {isProcessingInvite ? "Procesando invitación..." : "Verificando autenticación..."}
           </p>
         </div>
@@ -275,14 +267,12 @@ export default function UnirseEmpresaPage() {
               <CheckCircle2 className="h-8 w-8 text-green-600" />
             </div>
             <CardTitle className="text-2xl">Solicitud Enviada</CardTitle>
-            <CardDescription>
-              Tu solicitud ha sido enviada al administrador de la empresa
-            </CardDescription>
+            <CardDescription>Tu solicitud ha sido enviada al administrador de la empresa</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-lg bg-muted p-4">
-              <h3 className="font-semibold mb-2">¿Qué sigue?</h3>
-              <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
+            <div className="bg-muted rounded-lg p-4">
+              <h3 className="mb-2 font-semibold">¿Qué sigue?</h3>
+              <ol className="text-muted-foreground list-inside list-decimal space-y-2 text-sm">
                 <li>El administrador revisará tu solicitud</li>
                 <li>Recibirás una notificación por email cuando sea aprobada</li>
                 <li>Una vez aprobada, podrás acceder al dashboard</li>
@@ -290,17 +280,10 @@ export default function UnirseEmpresaPage() {
             </div>
 
             <div className="flex gap-3">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => router.push("/setup")}
-              >
+              <Button variant="outline" className="flex-1" onClick={() => router.push("/setup")}>
                 Volver
               </Button>
-              <Button
-                className="flex-1"
-                onClick={() => router.push("/auth/v1/login")}
-              >
+              <Button className="flex-1" onClick={() => router.push("/auth/v1/login")}>
                 Ir al Inicio
               </Button>
             </div>
@@ -314,7 +297,7 @@ export default function UnirseEmpresaPage() {
     <div className="bg-background flex min-h-screen items-center justify-center p-8">
       <div className="w-full max-w-2xl space-y-8 py-12">
         <div className="space-y-4 text-center">
-          <div className="relative mx-auto h-20 w-20 mb-4">
+          <div className="relative mx-auto mb-4 h-20 w-20">
             <Image src="/logo.png" alt="Formulici Logo" fill className="object-contain" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight">Únete a una Empresa</h1>
@@ -344,16 +327,16 @@ export default function UnirseEmpresaPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="rounded-lg bg-muted p-4 space-y-2">
+                <div className="bg-muted space-y-2 rounded-lg p-4">
                   <h3 className="font-semibold">¿Cómo funciona?</h3>
-                  <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                  <ul className="text-muted-foreground list-inside list-disc space-y-1 text-sm">
                     <li>Solicita al administrador que te envíe un enlace de invitación</li>
                     <li>El enlace se verá como: formulici.com/setup/join?invite=XXX</li>
                     <li>Al hacer clic, te unirás automáticamente a la empresa</li>
                   </ul>
                 </div>
 
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   Si tienes un enlace de invitación, simplemente haz clic en él y serás agregado automáticamente.
                 </p>
               </CardContent>
@@ -364,9 +347,7 @@ export default function UnirseEmpresaPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Solicitar Acceso por RNC</CardTitle>
-                <CardDescription>
-                  Ingresa el RNC de la empresa a la que deseas unirte
-                </CardDescription>
+                <CardDescription>Ingresa el RNC de la empresa a la que deseas unirte</CardDescription>
               </CardHeader>
               <CardContent>
                 <Form {...form}>
@@ -380,9 +361,7 @@ export default function UnirseEmpresaPage() {
                           <FormControl>
                             <Input placeholder="131-99999-3" {...field} />
                           </FormControl>
-                          <FormDescription>
-                            Formato: XXX-XXXXX-X o XXX-XXXXXX-X
-                          </FormDescription>
+                          <FormDescription>Formato: XXX-XXXXX-X o XXX-XXXXXX-X</FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -402,17 +381,15 @@ export default function UnirseEmpresaPage() {
                               {...field}
                             />
                           </FormControl>
-                          <FormDescription>
-                            Ayuda al administrador a identificarte
-                          </FormDescription>
+                          <FormDescription>Ayuda al administrador a identificarte</FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
 
-                    <div className="rounded-lg bg-muted p-4">
-                      <h3 className="font-semibold text-sm mb-2">Proceso de Solicitud</h3>
-                      <ol className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
+                    <div className="bg-muted rounded-lg p-4">
+                      <h3 className="mb-2 text-sm font-semibold">Proceso de Solicitud</h3>
+                      <ol className="text-muted-foreground list-inside list-decimal space-y-1 text-sm">
                         <li>Envías tu solicitud con el RNC de la empresa</li>
                         <li>El administrador recibe una notificación</li>
                         <li>El administrador aprueba y asigna tu rol</li>
@@ -443,7 +420,7 @@ export default function UnirseEmpresaPage() {
         </Tabs>
 
         <div className="text-center">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             ¿Necesitas ayuda?{" "}
             <a href="mailto:soporte@formulici.com" className="text-primary hover:underline">
               Contáctanos

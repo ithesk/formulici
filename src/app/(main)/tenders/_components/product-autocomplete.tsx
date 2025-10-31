@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+
 import { Check, ChevronsUpDown, Plus, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/database";
+
 import { ProductCreateModal } from "./product-create-modal";
 
 interface ProductAutocompleteProps {
@@ -68,7 +70,7 @@ export function ProductAutocomplete({
         setIsLoading(false);
       }
     },
-    [orgId]
+    [orgId],
   );
 
   // Efecto para buscar al escribir
@@ -117,34 +119,24 @@ export function ProductAutocomplete({
             className="w-full justify-between"
             disabled={disabled}
           >
-            <span className="truncate">
-              {selectedProduct?.nombre || placeholder}
-            </span>
+            <span className="truncate">{selectedProduct?.nombre || placeholder}</span>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[400px] p-0" align="start">
           <Command shouldFilter={false}>
-            <CommandInput
-              placeholder="Buscar por nombre, código..."
-              value={search}
-              onValueChange={setSearch}
-            />
+            <CommandInput placeholder="Buscar por nombre, código..." value={search} onValueChange={setSearch} />
             <CommandList>
               {isLoading ? (
                 <div className="py-6 text-center text-sm">
-                  <Search className="mx-auto h-6 w-6 animate-pulse text-muted-foreground" />
+                  <Search className="text-muted-foreground mx-auto h-6 w-6 animate-pulse" />
                   <p className="text-muted-foreground mt-2">Buscando productos...</p>
                 </div>
               ) : products.length === 0 ? (
                 <CommandEmpty>
                   <div className="py-4 text-center">
                     <p className="text-muted-foreground text-sm">No se encontraron productos</p>
-                    {search && (
-                      <p className="text-muted-foreground mt-1 text-xs">
-                        para &quot;{search}&quot;
-                      </p>
-                    )}
+                    {search && <p className="text-muted-foreground mt-1 text-xs">para &quot;{search}&quot;</p>}
                   </div>
                 </CommandEmpty>
               ) : (
@@ -157,21 +149,17 @@ export function ProductAutocomplete({
                       className="cursor-pointer"
                     >
                       <Check
-                        className={cn(
-                          "mr-2 h-4 w-4",
-                          selectedProduct?.id === product.id ? "opacity-100" : "opacity-0"
-                        )}
+                        className={cn("mr-2 h-4 w-4", selectedProduct?.id === product.id ? "opacity-100" : "opacity-0")}
                       />
                       <div className="flex flex-col">
                         <span className="font-medium">{product.nombre}</span>
                         <div className="text-muted-foreground flex items-center gap-2 text-xs">
-                          {product.codigo_unspsc && (
-                            <span>UNSPSC: {product.codigo_unspsc}</span>
-                          )}
+                          {product.codigo_unspsc && <span>UNSPSC: {product.codigo_unspsc}</span>}
                           {product.categoria && <span>• {product.categoria}</span>}
                           {product.precio_base && Number(product.precio_base) > 0 && (
                             <span>
-                              • {Number(product.precio_base).toLocaleString("es-DO", {
+                              •{" "}
+                              {Number(product.precio_base).toLocaleString("es-DO", {
                                 style: "currency",
                                 currency: "DOP",
                               })}
@@ -186,10 +174,7 @@ export function ProductAutocomplete({
 
               <CommandSeparator />
               <CommandGroup>
-                <CommandItem
-                  onSelect={handleCreateNew}
-                  className="cursor-pointer"
-                >
+                <CommandItem onSelect={handleCreateNew} className="cursor-pointer">
                   <Plus className="mr-2 h-4 w-4" />
                   <span className="font-medium">Crear nuevo producto</span>
                 </CommandItem>

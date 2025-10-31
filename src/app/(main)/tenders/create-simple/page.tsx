@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
+import { TenderForm } from "@/components/tenders/tender-form";
 import { createClient } from "@/lib/supabase/server";
 import { getUserEmpresaId } from "@/lib/utils/auth-helpers";
-import { TenderForm } from "@/components/tenders/tender-form";
 
 export default async function TenderCreateSimplePage() {
   const supabase = await createClient();
@@ -46,9 +46,7 @@ export default async function TenderCreateSimplePage() {
       nombre: perfil.nombre_completo ?? "Sin nombre",
     })) ?? [];
 
-  const defaultResponsableId = responsables.some((responsable) => responsable.id === user.id)
-    ? user.id
-    : undefined;
+  const defaultResponsableId = responsables.some((responsable) => responsable.id === user.id) ? user.id : undefined;
 
   return (
     <div className="container mx-auto py-6">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+
 import { calculateQuoteTotals, formatCurrency } from "@/lib/utils/calculations";
 import type { TenderItemInput } from "@/lib/validations/tender";
 
@@ -16,7 +17,7 @@ export function TotalsBox({ items, currency = "DOP" }: TotalsBoxProps) {
       cantidad: item.cantidad || 0,
       precio_unitario: item.precio_unitario || 0,
       impuestos: item.impuestos || 18,
-    }))
+    })),
   );
 
   const totals = useMemo(() => {
@@ -26,7 +27,7 @@ export function TotalsBox({ items, currency = "DOP" }: TotalsBoxProps) {
         unitPrice: item.precio_unitario || 0,
         discount: 0, // Tenders don't use discount
         taxRate: item.impuestos || 18,
-      }))
+      })),
     );
   }, [itemsKey, items.length]);
 

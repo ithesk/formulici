@@ -21,7 +21,7 @@ export default function RegisterV1() {
             <RegisterForm />
             <p className="text-muted-foreground text-center text-xs">
               ¿Ya tienes una cuenta?{" "}
-              <Link href="login" className="text-primary hover:underline font-medium">
+              <Link href="login" className="text-primary font-medium hover:underline">
                 Inicia sesión aquí
               </Link>
             </p>
@@ -43,19 +43,19 @@ export default function RegisterV1() {
               <p className="mb-3 font-medium">Formulici te ayuda a:</p>
               <ul className="space-y-2 text-left">
                 <li className="flex items-start gap-2">
-                  <span className="mt-1 text-primary-foreground">✓</span>
+                  <span className="text-primary-foreground mt-1">✓</span>
                   <span>Autollenar formularios de licitaciones automáticamente</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="mt-1 text-primary-foreground">✓</span>
+                  <span className="text-primary-foreground mt-1">✓</span>
                   <span>Generar documentos oficiales con firma y sello digital</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="mt-1 text-primary-foreground">✓</span>
+                  <span className="text-primary-foreground mt-1">✓</span>
                   <span>Gestionar bitácora de eventos y cotizaciones</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="mt-1 text-primary-foreground">✓</span>
+                  <span className="text-primary-foreground mt-1">✓</span>
                   <span>Dar seguimiento completo a cada proceso de licitación</span>
                 </li>
               </ul>

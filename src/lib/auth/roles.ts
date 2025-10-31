@@ -49,9 +49,7 @@ export function canInviteUsers(role: RolUsuario): boolean {
  */
 export function getAssignableRoles(userRole: RolUsuario): RolUsuario[] {
   const userLevel = ROLE_HIERARCHY[userRole];
-  return (Object.keys(ROLE_HIERARCHY) as RolUsuario[]).filter(
-    (role) => ROLE_HIERARCHY[role] <= userLevel
-  );
+  return (Object.keys(ROLE_HIERARCHY) as RolUsuario[]).filter((role) => ROLE_HIERARCHY[role] <= userLevel);
 }
 
 /**

@@ -1,20 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { useForm, FormProvider } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+
 import { useRouter } from "next/navigation";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { FileText, Save, Send } from "lucide-react";
+import { useForm, FormProvider } from "react-hook-form";
+import { toast } from "sonner";
+
+import { ProductServiceTable } from "@/components/shared/product-service-table";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ProductServiceTable } from "@/components/shared/product-service-table";
-import { TotalsBox } from "./totals-box";
+import { Textarea } from "@/components/ui/textarea";
 import { createTenderSchema, type CreateTenderInput } from "@/lib/validations/tender";
-import { toast } from "sonner";
-import { FileText, Save, Send } from "lucide-react";
+
+import { TotalsBox } from "./totals-box";
 
 interface TenderFormProps {
   orgId: string;
@@ -131,19 +135,14 @@ export function TenderForm({ orgId, institutions = [], responsables = [], defaul
                   placeholder="Adquisición de equipos informáticos"
                   className={errors.titulo ? "border-red-500" : ""}
                 />
-                {errors.titulo && (
-                  <p className="text-sm text-red-500">{errors.titulo.message}</p>
-                )}
+                {errors.titulo && <p className="text-sm text-red-500">{errors.titulo.message}</p>}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="institucion_id">
                   Institución Convocante <span className="text-red-500">*</span>
                 </Label>
-                <Select
-                  value={watch("institucion_id")}
-                  onValueChange={(value) => setValue("institucion_id", value)}
-                >
+                <Select value={watch("institucion_id")} onValueChange={(value) => setValue("institucion_id", value)}>
                   <SelectTrigger className={errors.institucion_id ? "border-red-500" : ""}>
                     <SelectValue placeholder="Seleccione una institución" />
                   </SelectTrigger>
@@ -155,9 +154,7 @@ export function TenderForm({ orgId, institutions = [], responsables = [], defaul
                     ))}
                   </SelectContent>
                 </Select>
-                {errors.institucion_id && (
-                  <p className="text-sm text-red-500">{errors.institucion_id.message}</p>
-                )}
+                {errors.institucion_id && <p className="text-sm text-red-500">{errors.institucion_id.message}</p>}
               </div>
 
               <div className="space-y-2">
@@ -170,9 +167,7 @@ export function TenderForm({ orgId, institutions = [], responsables = [], defaul
                   placeholder="SNS-DAF-CM-2025-0090"
                   className={errors.num_proceso ? "border-red-500" : ""}
                 />
-                {errors.num_proceso && (
-                  <p className="text-sm text-red-500">{errors.num_proceso.message}</p>
-                )}
+                {errors.num_proceso && <p className="text-sm text-red-500">{errors.num_proceso.message}</p>}
               </div>
 
               <div className="space-y-2">
@@ -198,9 +193,7 @@ export function TenderForm({ orgId, institutions = [], responsables = [], defaul
                   {...register("fecha_publicacion")}
                   className={errors.fecha_publicacion ? "border-red-500" : ""}
                 />
-                {errors.fecha_publicacion && (
-                  <p className="text-sm text-red-500">{errors.fecha_publicacion.message}</p>
-                )}
+                {errors.fecha_publicacion && <p className="text-sm text-red-500">{errors.fecha_publicacion.message}</p>}
               </div>
 
               <div className="space-y-2">
@@ -213,18 +206,13 @@ export function TenderForm({ orgId, institutions = [], responsables = [], defaul
                   {...register("fecha_cierre")}
                   className={errors.fecha_cierre ? "border-red-500" : ""}
                 />
-                {errors.fecha_cierre && (
-                  <p className="text-sm text-red-500">{errors.fecha_cierre.message}</p>
-                )}
+                {errors.fecha_cierre && <p className="text-sm text-red-500">{errors.fecha_cierre.message}</p>}
               </div>
 
               {responsables.length > 0 && (
                 <div className="space-y-2">
                   <Label htmlFor="responsable_id">Responsable Interno</Label>
-                  <Select
-                    value={watch("responsable_id")}
-                    onValueChange={(value) => setValue("responsable_id", value)}
-                  >
+                  <Select value={watch("responsable_id")} onValueChange={(value) => setValue("responsable_id", value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="Seleccione un responsable" />
                     </SelectTrigger>
@@ -258,16 +246,12 @@ export function TenderForm({ orgId, institutions = [], responsables = [], defaul
           <CardHeader>
             <CardTitle>Propuesta Económica</CardTitle>
             <CardDescription>
-              Agregue los ítems de la propuesta económica. Puede buscar productos existentes o crear nuevos
-              directamente desde la tabla.
+              Agregue los ítems de la propuesta económica. Puede buscar productos existentes o crear nuevos directamente
+              desde la tabla.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ProductServiceTable
-              fieldName="items"
-              showUnspscCode={true}
-              minLines={1}
-            />
+            <ProductServiceTable fieldName="items" showUnspscCode={true} minLines={1} />
           </CardContent>
         </Card>
 
@@ -279,32 +263,18 @@ export function TenderForm({ orgId, institutions = [], responsables = [], defaul
                 <CardTitle>Acciones</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Button
-                  type="submit"
-                  className="w-full bg-blue-600 hover:bg-blue-700"
-                  disabled={isSaving}
-                >
+                <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={isSaving}>
                   <Save className="mr-2 h-4 w-4" />
                   {isSaving ? "Guardando..." : "Guardar Licitación"}
                 </Button>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleGeneratePDF}
-                    disabled={isSaving}
-                  >
+                  <Button type="button" variant="outline" onClick={handleGeneratePDF} disabled={isSaving}>
                     <FileText className="mr-2 h-4 w-4" />
                     Generar PDF
                   </Button>
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleSend}
-                    disabled={isSaving}
-                  >
+                  <Button type="button" variant="outline" onClick={handleSend} disabled={isSaving}>
                     <Send className="mr-2 h-4 w-4" />
                     Enviar
                   </Button>

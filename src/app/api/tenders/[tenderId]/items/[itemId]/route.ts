@@ -136,7 +136,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   }
 }
 
-export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ tenderId: string; itemId: string }> }) {
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ tenderId: string; itemId: string }> },
+) {
   try {
     const { tenderId, itemId } = await params;
     const supabase = await createClient();

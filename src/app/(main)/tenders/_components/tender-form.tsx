@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { FormProvider } from "react-hook-form";
+import { toast } from "sonner";
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -12,15 +15,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { isEditableState, TENDER_STATE_LABELS } from "@/lib/utils/tenders";
 import { createTenderSchema, type CreateTenderInput, type TenderItemInput } from "@/lib/validations/tender";
 import type { OrgInstitution, TenderDetail, TenderEstado } from "@/types/database";
+
 import { InstitutionPicker } from "./institution-picker";
 import { TenderItemsTable } from "./tender-items-table";
 import { TenderProposalSection } from "./tender-proposal-section";
-import { FormProvider } from "react-hook-form";
 
 type Responsable = {
   id: string;
@@ -199,7 +202,9 @@ export function TenderForm({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="outline">Estado actual: {TENDER_STATE_LABELS[(estadoActual ?? "borrador") as TenderEstado]}</Badge>
+          <Badge variant="outline">
+            Estado actual: {TENDER_STATE_LABELS[(estadoActual ?? "borrador") as TenderEstado]}
+          </Badge>
         </div>
       </div>
 
@@ -216,252 +221,270 @@ export function TenderForm({
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <input type="hidden" value={orgId} />
 
-          {showProcessFields && (
-            <Card>
-              <CardHeader className="space-y-1">
-                <CardTitle className="text-base font-semibold">Datos del proceso</CardTitle>
-                <CardDescription>Centraliza la información clave que necesitarás para preparar la oferta.</CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-5 xl:grid-cols-[minmax(0,7fr),minmax(0,5fr)]">
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="titulo"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Título del proceso</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Adquisición de equipos informáticos" {...field} disabled={!editable} />
-                        </FormControl>
-                        <FormDescription>Usa un nombre fácil de reconocer por todo el equipo.</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="institucion_id"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Institución convocante</FormLabel>
-                        <FormControl>
-                          <InstitutionPicker
-                            value={field.value}
-                            disabled={!editable}
-                            initialInstitution={selectedInstitution}
-                            onSelect={(institution) => {
-                              field.onChange(institution?.id ?? undefined);
-                              setSelectedInstitution(institution);
-                            }}
-                          />
-                        </FormControl>
-                        <FormDescription>Busca por nombre, RNC o contacto para asegurar que coincida con el proceso.</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="num_proceso"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Número de proceso</FormLabel>
-                        <FormControl className="max-w-[260px]">
-                          <Input
-                            placeholder="SNS-DAF-CM-2025-0090"
-                            {...field}
-                            disabled={!editable}
-                            className="w-full"
-                          />
-                        </FormControl>
-                        <FormDescription>Identificador oficial publicado por la institución.</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="modalidad"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Modalidad</FormLabel>
-                        <FormControl className="max-w-[260px]">
-                          <Input
-                            list="modalidad-options"
-                            placeholder="Tipo de proceso (ej. Compras menores)"
-                            {...field}
-                            disabled={!editable}
-                            className="w-full"
-                          />
-                        </FormControl>
-                        <datalist id="modalidad-options">
-                          {MODALIDAD_OPCIONES.map((option) => (
-                            <option key={option} value={option} />
-                          ))}
-                        </datalist>
-                        <FormDescription>Selecciona una modalidad sugerida o ingrésala manualmente.</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="responsable_id"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Responsable interno</FormLabel>
-                        <Select
-                          onValueChange={(value) => field.onChange(value === NO_RESPONSABLE_VALUE ? undefined : value)}
-                          value={field.value ?? NO_RESPONSABLE_VALUE}
-                          disabled={!editable || responsables.length === 0}
-                        >
+            {showProcessFields && (
+              <Card>
+                <CardHeader className="space-y-1">
+                  <CardTitle className="text-base font-semibold">Datos del proceso</CardTitle>
+                  <CardDescription>
+                    Centraliza la información clave que necesitarás para preparar la oferta.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-5 xl:grid-cols-[minmax(0,7fr),minmax(0,5fr)]">
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="titulo"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Título del proceso</FormLabel>
                           <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Selecciona un responsable" />
-                            </SelectTrigger>
+                            <Input placeholder="Adquisición de equipos informáticos" {...field} disabled={!editable} />
                           </FormControl>
-                          <SelectContent>
-                            {responsables.map((responsable) => (
-                              <SelectItem key={responsable.id} value={responsable.id}>
-                                {responsable.nombre}
-                              </SelectItem>
+                          <FormDescription>Usa un nombre fácil de reconocer por todo el equipo.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="institucion_id"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Institución convocante</FormLabel>
+                          <FormControl>
+                            <InstitutionPicker
+                              value={field.value}
+                              disabled={!editable}
+                              initialInstitution={selectedInstitution}
+                              onSelect={(institution) => {
+                                field.onChange(institution?.id ?? undefined);
+                                setSelectedInstitution(institution);
+                              }}
+                            />
+                          </FormControl>
+                          <FormDescription>
+                            Busca por nombre, RNC o contacto para asegurar que coincida con el proceso.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="num_proceso"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Número de proceso</FormLabel>
+                          <FormControl className="max-w-[260px]">
+                            <Input
+                              placeholder="SNS-DAF-CM-2025-0090"
+                              {...field}
+                              disabled={!editable}
+                              className="w-full"
+                            />
+                          </FormControl>
+                          <FormDescription>Identificador oficial publicado por la institución.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="modalidad"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Modalidad</FormLabel>
+                          <FormControl className="max-w-[260px]">
+                            <Input
+                              list="modalidad-options"
+                              placeholder="Tipo de proceso (ej. Compras menores)"
+                              {...field}
+                              disabled={!editable}
+                              className="w-full"
+                            />
+                          </FormControl>
+                          <datalist id="modalidad-options">
+                            {MODALIDAD_OPCIONES.map((option) => (
+                              <option key={option} value={option} />
                             ))}
-                            <SelectItem value={NO_RESPONSABLE_VALUE}>Sin responsable asignado</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormDescription>Recibirá recordatorios y será el contacto interno del proceso.</FormDescription>
-                        <FormMessage />
-                      </FormItem>
+                          </datalist>
+                          <FormDescription>Selecciona una modalidad sugerida o ingrésala manualmente.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="responsable_id"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Responsable interno</FormLabel>
+                          <Select
+                            onValueChange={(value) =>
+                              field.onChange(value === NO_RESPONSABLE_VALUE ? undefined : value)
+                            }
+                            value={field.value ?? NO_RESPONSABLE_VALUE}
+                            disabled={!editable || responsables.length === 0}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecciona un responsable" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {responsables.map((responsable) => (
+                                <SelectItem key={responsable.id} value={responsable.id}>
+                                  {responsable.nombre}
+                                </SelectItem>
+                              ))}
+                              <SelectItem value={NO_RESPONSABLE_VALUE}>Sin responsable asignado</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormDescription>
+                            Recibirá recordatorios y será el contacto interno del proceso.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="fecha_publicacion"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Fecha de publicación</FormLabel>
+                          <FormControl className="max-w-[220px]">
+                            <Input
+                              type="date"
+                              {...field}
+                              value={field.value ?? ""}
+                              disabled={!editable}
+                              className="w-full"
+                            />
+                          </FormControl>
+                          <FormDescription>Marca el inicio oficial del proceso.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="fecha_cierre"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Fecha límite presentación</FormLabel>
+                          <FormControl className="max-w-[220px]">
+                            <Input type="date" {...field} disabled={!editable} className="w-full" />
+                          </FormControl>
+                          <FormDescription>Usa esta fecha para coordinar entregables y documentación.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="space-y-4">
+                    {selectedInstitution ? (
+                      <div className="bg-background rounded-lg border p-4 text-sm">
+                        <p className="text-foreground font-medium">Detalles de la institución</p>
+                        <dl className="mt-3 space-y-2">
+                          {selectedInstitution.rnc && (
+                            <div className="flex items-start justify-between gap-4">
+                              <dt className="text-muted-foreground">RNC</dt>
+                              <dd className="text-foreground text-right">{selectedInstitution.rnc}</dd>
+                            </div>
+                          )}
+                          {selectedInstitution.direccion && (
+                            <div className="flex items-start justify-between gap-4">
+                              <dt className="text-muted-foreground">Dirección</dt>
+                              <dd className="text-foreground text-right">{selectedInstitution.direccion}</dd>
+                            </div>
+                          )}
+                          {(selectedInstitution.contacto_nombre ||
+                            selectedInstitution.contacto_telefono ||
+                            selectedInstitution.contacto_email) && (
+                            <div className="space-y-1">
+                              {selectedInstitution.contacto_nombre && (
+                                <p className="text-foreground">Contacto: {selectedInstitution.contacto_nombre}</p>
+                              )}
+                              {selectedInstitution.contacto_telefono && (
+                                <p className="text-muted-foreground text-xs">
+                                  Teléfono: {selectedInstitution.contacto_telefono}
+                                </p>
+                              )}
+                              {selectedInstitution.contacto_email && (
+                                <p className="text-muted-foreground text-xs">
+                                  Correo: {selectedInstitution.contacto_email}
+                                </p>
+                              )}
+                            </div>
+                          )}
+                        </dl>
+                      </div>
+                    ) : (
+                      <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
+                        Selecciona una institución para mostrar los datos relevantes y contactos a mano.
+                      </div>
                     )}
-                  />
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
-                  <FormField
-                    control={form.control}
-                    name="fecha_publicacion"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Fecha de publicación</FormLabel>
-                        <FormControl className="max-w-[220px]">
-                          <Input type="date" {...field} value={field.value ?? ""} disabled={!editable} className="w-full" />
-                        </FormControl>
-                        <FormDescription>Marca el inicio oficial del proceso.</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+            <TenderProposalSection editable={editable} />
 
-                  <FormField
-                    control={form.control}
-                    name="fecha_cierre"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Fecha límite presentación</FormLabel>
-                        <FormControl className="max-w-[220px]">
-                          <Input type="date" {...field} disabled={!editable} className="w-full" />
-                        </FormControl>
-                        <FormDescription>Usa esta fecha para coordinar entregables y documentación.</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+            {editable && (
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="outline" onClick={() => router.push("/tenders")}>
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting
+                    ? "Guardando..."
+                    : mode === "create"
+                      ? "Guardar licitación"
+                      : isItemsOnly
+                        ? "Actualizar ítems"
+                        : "Actualizar licitación"}
+                </Button>
+              </div>
+            )}
 
-                <div className="space-y-4">
-                  {selectedInstitution ? (
-                    <div className="rounded-lg border bg-background p-4 text-sm">
-                      <p className="text-foreground font-medium">Detalles de la institución</p>
-                      <dl className="mt-3 space-y-2">
-                        {selectedInstitution.rnc && (
-                          <div className="flex items-start justify-between gap-4">
-                            <dt className="text-muted-foreground">RNC</dt>
-                            <dd className="text-right text-foreground">{selectedInstitution.rnc}</dd>
-                          </div>
-                        )}
-                        {selectedInstitution.direccion && (
-                          <div className="flex items-start justify-between gap-4">
-                            <dt className="text-muted-foreground">Dirección</dt>
-                            <dd className="text-right text-foreground">{selectedInstitution.direccion}</dd>
-                          </div>
-                        )}
-                        {(selectedInstitution.contacto_nombre ||
-                          selectedInstitution.contacto_telefono ||
-                          selectedInstitution.contacto_email) && (
-                          <div className="space-y-1">
-                            {selectedInstitution.contacto_nombre && (
-                              <p className="text-foreground">Contacto: {selectedInstitution.contacto_nombre}</p>
-                            )}
-                            {selectedInstitution.contacto_telefono && (
-                              <p className="text-muted-foreground text-xs">Teléfono: {selectedInstitution.contacto_telefono}</p>
-                            )}
-                            {selectedInstitution.contacto_email && (
-                              <p className="text-muted-foreground text-xs">Correo: {selectedInstitution.contacto_email}</p>
-                            )}
-                          </div>
-                        )}
-                      </dl>
-                    </div>
-                  ) : (
-                    <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                      Selecciona una institución para mostrar los datos relevantes y contactos a mano.
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <TenderProposalSection editable={editable} />
-
-          {editable && (
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => router.push("/tenders")}>
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting
-                  ? "Guardando..."
-                  : mode === "create"
-                    ? "Guardar licitación"
-                    : isItemsOnly
-                      ? "Actualizar ítems"
-                      : "Actualizar licitación"}
-              </Button>
+            <div className="mt-6">
+              <Accordion type="single" collapsible>
+                <AccordionItem value="notes">
+                  <AccordionTrigger>Notas internas y comentarios</AccordionTrigger>
+                  <AccordionContent>
+                    <FormField
+                      control={form.control}
+                      name="observaciones"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Notas relevantes, documentos pendientes, observaciones internas..."
+                              className="min-h-[120px]"
+                              {...field}
+                              disabled={!editable}
+                            />
+                          </FormControl>
+                          <FormDescription>
+                            Visibles solo para tu equipo. Usalas para registrar acuerdos, riesgos o recordatorios.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
             </div>
-          )}
-
-          <div className="mt-6">
-            <Accordion type="single" collapsible>
-              <AccordionItem value="notes">
-                <AccordionTrigger>Notas internas y comentarios</AccordionTrigger>
-                <AccordionContent>
-                  <FormField
-                    control={form.control}
-                    name="observaciones"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Textarea
-                            placeholder="Notas relevantes, documentos pendientes, observaciones internas..."
-                            className="min-h-[120px]"
-                            {...field}
-                            disabled={!editable}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          Visibles solo para tu equipo. Usalas para registrar acuerdos, riesgos o recordatorios.
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          </div>
           </form>
         </Form>
       </FormProvider>

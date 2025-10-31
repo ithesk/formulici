@@ -25,7 +25,7 @@ export async function crearInvitacion(
   empresaId: string,
   email: string,
   rol: "owner" | "admin" | "analista" | "viewer",
-  diasExpiracion: number = 7
+  diasExpiracion: number = 7,
 ): Promise<InvitacionResult> {
   const supabase = createClient();
 
@@ -103,10 +103,7 @@ export async function cancelarInvitacion(invitacionId: string) {
   const supabase = createClient();
 
   try {
-    const { error } = await supabase
-      .from("invitaciones")
-      .update({ estado: "expirada" })
-      .eq("id", invitacionId);
+    const { error } = await supabase.from("invitaciones").update({ estado: "expirada" }).eq("id", invitacionId);
 
     if (error) {
       console.error("Error cancelando invitación:", error);
@@ -127,7 +124,7 @@ export async function reenviarInvitacion(
   empresaId: string,
   email: string,
   rol: "owner" | "admin" | "analista" | "viewer",
-  diasExpiracion: number = 7
+  diasExpiracion: number = 7,
 ): Promise<InvitacionResult> {
   // Simplemente crea una nueva invitación que sobrescribirá la anterior
   return crearInvitacion(empresaId, email, rol, diasExpiracion);
@@ -166,10 +163,7 @@ export async function obtenerSolicitudesPendientes(empresaId: string) {
 /**
  * Aprueba una solicitud de acceso
  */
-export async function aprobarSolicitud(
-  solicitudId: string,
-  rolAsignado: "owner" | "admin" | "analista" | "viewer"
-) {
+export async function aprobarSolicitud(solicitudId: string, rolAsignado: "owner" | "admin" | "analista" | "viewer") {
   const supabase = createClient();
 
   try {
@@ -197,10 +191,7 @@ export async function rechazarSolicitud(solicitudId: string) {
   const supabase = createClient();
 
   try {
-    const { error } = await supabase
-      .from("solicitudes_acceso")
-      .update({ estado: "rechazada" })
-      .eq("id", solicitudId);
+    const { error } = await supabase.from("solicitudes_acceso").update({ estado: "rechazada" }).eq("id", solicitudId);
 
     if (error) {
       console.error("Error rechazando solicitud:", error);
@@ -300,11 +291,7 @@ export async function buscarEmpresaPorRNC(rnc: string) {
   const supabase = createClient();
 
   try {
-    const { data, error } = await supabase
-      .from("empresas")
-      .select("id, nombre_empresa, rnc")
-      .eq("rnc", rnc)
-      .single();
+    const { data, error } = await supabase.from("empresas").select("id, nombre_empresa, rnc").eq("rnc", rnc).single();
 
     if (error) {
       return { success: false, error: "Empresa no encontrada", empresa: null };

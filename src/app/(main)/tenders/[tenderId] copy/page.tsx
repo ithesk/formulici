@@ -1,9 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 
+import { TenderDetailShell } from "@/app/(main)/tenders/_components/tender-detail-shell";
 import { createClient } from "@/lib/supabase/server";
 import { getUserEmpresaId } from "@/lib/utils/auth-helpers";
 import type { TenderDetail } from "@/types/database";
-import { TenderDetailShell } from "@/app/(main)/tenders/_components/tender-detail-shell";
 
 type DetailPageProps = {
   params: Promise<{ tenderId: string }>;

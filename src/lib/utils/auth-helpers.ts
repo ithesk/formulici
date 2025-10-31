@@ -19,10 +19,7 @@ type Client = SupabaseClient;
  * @param userId - The user's ID (from auth.uid())
  * @returns The empresa_id if found, null otherwise
  */
-export async function getUserEmpresaId(
-  supabase: Client,
-  userId: string
-): Promise<string | null> {
+export async function getUserEmpresaId(supabase: Client, userId: string): Promise<string | null> {
   console.log(`[getUserEmpresaId] Resolving empresa_id for user: ${userId}`);
 
   // Primary approach: Use the RPC function (bypasses RLS with SECURITY DEFINER)
@@ -109,7 +106,7 @@ export async function getUserEmpresaId(
 export async function verifyUserOrgAccess(
   supabase: Client,
   userId: string,
-  orgId: string
+  orgId: string,
 ): Promise<{ hasAccess: boolean; userEmpresaId: string | null }> {
   const userEmpresaId = await getUserEmpresaId(supabase, userId);
 

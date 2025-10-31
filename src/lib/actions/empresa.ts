@@ -2,16 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 
-import type { EmpresaInput } from "@/lib/validations/auth";
 import { createClient } from "@/lib/supabase/server";
+import type { EmpresaInput } from "@/lib/validations/auth";
 import type { Empresa } from "@/types/database";
 
 /**
  * Crea una nueva empresa y asigna al usuario como Dueño
  */
-export async function createEmpresa(
-  data: EmpresaInput
-): Promise<{ empresa?: Empresa; error?: string }> {
+export async function createEmpresa(data: EmpresaInput): Promise<{ empresa?: Empresa; error?: string }> {
   try {
     const supabase = await createClient();
 
@@ -58,14 +56,12 @@ export async function createEmpresa(
     }
 
     // Crear la relación usuario-empresa
-    const { error: relacionError } = await supabase
-      .from("usuarios_empresa")
-      .insert({
-        usuario_id: user.id,
-        empresa_id: empresaData.id,
-        rol: "Dueño",
-        activo: true,
-      });
+    const { error: relacionError } = await supabase.from("usuarios_empresa").insert({
+      usuario_id: user.id,
+      empresa_id: empresaData.id,
+      rol: "Dueño",
+      activo: true,
+    });
 
     if (relacionError) {
       console.error("Error creando relación usuario-empresa:", relacionError);
@@ -85,7 +81,7 @@ export async function createEmpresa(
  */
 export async function updateEmpresa(
   empresaId: string,
-  data: Partial<EmpresaInput>
+  data: Partial<EmpresaInput>,
 ): Promise<{ empresa?: Empresa; error?: string }> {
   try {
     const supabase = await createClient();
@@ -136,9 +132,7 @@ export async function updateEmpresa(
 /**
  * Obtiene los datos de una empresa
  */
-export async function getEmpresa(
-  empresaId: string
-): Promise<{ empresa?: Empresa; error?: string }> {
+export async function getEmpresa(empresaId: string): Promise<{ empresa?: Empresa; error?: string }> {
   try {
     const supabase = await createClient();
 

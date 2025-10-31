@@ -64,11 +64,7 @@ export const empresaSchema = z.object({
   telefono_empresa: z.string().regex(telefonoRegex, {
     message: "Formato inválido. Use formato internacional: +1 809 555 4444",
   }),
-  pagina_web: z
-    .string()
-    .url({ message: "Por favor ingrese una URL válida." })
-    .optional()
-    .or(z.literal("")),
+  pagina_web: z.string().url({ message: "Por favor ingrese una URL válida." }).optional().or(z.literal("")),
 });
 
 // Schema para login

@@ -1,12 +1,10 @@
-import type { Empresa, Perfil, UsuarioEmpresa } from "@/types/database";
 import { createClient } from "@/lib/supabase/server";
+import type { Empresa, Perfil, UsuarioEmpresa } from "@/types/database";
 
 /**
  * Obtiene el perfil completo del usuario actual con su empresa
  */
-export async function getCurrentUserProfile(): Promise<
-  (Perfil & { empresa?: Empresa }) | null
-> {
+export async function getCurrentUserProfile(): Promise<(Perfil & { empresa?: Empresa }) | null> {
   const supabase = await createClient();
 
   const {
@@ -21,7 +19,7 @@ export async function getCurrentUserProfile(): Promise<
       `
       *,
       empresa:empresas(*)
-    `
+    `,
     )
     .eq("id", user.id)
     .single();
@@ -32,9 +30,7 @@ export async function getCurrentUserProfile(): Promise<
 /**
  * Obtiene las empresas a las que pertenece el usuario
  */
-export async function getUserCompanies(
-  userId: string
-): Promise<(UsuarioEmpresa & { empresa: Empresa })[]> {
+export async function getUserCompanies(userId: string): Promise<(UsuarioEmpresa & { empresa: Empresa })[]> {
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -43,7 +39,7 @@ export async function getUserCompanies(
       `
       *,
       empresa:empresas(*)
-    `
+    `,
     )
     .eq("usuario_id", userId)
     .eq("activo", true);
@@ -54,10 +50,7 @@ export async function getUserCompanies(
 /**
  * Obtiene el rol del usuario en una empresa específica
  */
-export async function getUserRoleInCompany(
-  userId: string,
-  empresaId: string
-) {
+export async function getUserRoleInCompany(userId: string, empresaId: string) {
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -74,10 +67,7 @@ export async function getUserRoleInCompany(
 /**
  * Verifica si el usuario pertenece a una empresa
  */
-export async function isUserInCompany(
-  userId: string,
-  empresaId: string
-): Promise<boolean> {
+export async function isUserInCompany(userId: string, empresaId: string): Promise<boolean> {
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -94,9 +84,7 @@ export async function isUserInCompany(
 /**
  * Obtiene todos los usuarios de una empresa
  */
-export async function getCompanyUsers(
-  empresaId: string
-): Promise<(UsuarioEmpresa & { perfil: Perfil })[]> {
+export async function getCompanyUsers(empresaId: string): Promise<(UsuarioEmpresa & { perfil: Perfil })[]> {
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -105,7 +93,7 @@ export async function getCompanyUsers(
       `
       *,
       perfil:perfiles(*)
-    `
+    `,
     )
     .eq("empresa_id", empresaId)
     .eq("activo", true)
@@ -120,8 +108,5 @@ export async function getCompanyUsers(
 export async function updateLastAccess(userId: string): Promise<void> {
   const supabase = await createClient();
 
-  await supabase
-    .from("perfiles")
-    .update({ ultimo_acceso: new Date().toISOString() })
-    .eq("id", userId);
+  await supabase.from("perfiles").update({ ultimo_acceso: new Date().toISOString() }).eq("id", userId);
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { UseFormReturn } from "react-hook-form";
+
+import { Box, Button, Typography, Paper, Stack } from "@mui/material";
 import {
   DataGrid,
   GridColDef,
@@ -14,10 +15,12 @@ import {
   GridEventListener,
   GridRowEditStopReasons,
 } from "@mui/x-data-grid";
-import { Box, Button, Typography, Paper, Stack } from "@mui/material";
 import { Copy, Trash2, Plus } from "lucide-react";
+import { UseFormReturn } from "react-hook-form";
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { CreateTenderInput, TenderItemInput } from "@/lib/validations/tender";
+
 import { ProductAutocompleteCell } from "./product-autocomplete-cell";
 
 interface TenderItemsTableProps {
@@ -74,9 +77,7 @@ export function TenderItemsTable({ form, editable, orgId }: TenderItemsTableProp
       // 1. ID del item (si existe en BD)
       // 2. _tempId (si fue recién creado)
       // 3. Generar basado en índice (fallback)
-      const gridId = item.id ||
-                     (item as any)._tempId ||
-                     `temp-${index}-${Date.now()}`;
+      const gridId = item.id || (item as any)._tempId || `temp-${index}-${Date.now()}`;
 
       console.log(`[TenderItemsTable] Row ${index} generated with gridId:`, gridId);
 
@@ -183,7 +184,7 @@ export function TenderItemsTable({ form, editable, orgId }: TenderItemsTableProp
         }, 0);
       }
     },
-    [form, rows]
+    [form, rows],
   );
 
   // Eliminar fila
@@ -197,11 +198,11 @@ export function TenderItemsTable({ form, editable, orgId }: TenderItemsTableProp
         form.setValue(
           "items",
           currentItems.filter((_, i) => i !== rowIndex),
-          { shouldValidate: true, shouldDirty: true }
+          { shouldValidate: true, shouldDirty: true },
         );
       }
     },
-    [form, rows]
+    [form, rows],
   );
 
   // Procesar actualización de fila
@@ -259,7 +260,7 @@ export function TenderItemsTable({ form, editable, orgId }: TenderItemsTableProp
 
       return updatedRow;
     },
-    [form, rows]
+    [form, rows],
   );
 
   const handleRowEditStop: GridEventListener<"rowEditStop"> = (params, event) => {
@@ -284,9 +285,7 @@ export function TenderItemsTable({ form, editable, orgId }: TenderItemsTableProp
         headerName: "Producto / Servicio",
         width: 300,
         editable: editable,
-        renderEditCell: (params) => (
-          <ProductAutocompleteCell {...params} orgId={orgId} />
-        ),
+        renderEditCell: (params) => <ProductAutocompleteCell {...params} orgId={orgId} />,
       },
       {
         field: "codigo_unspsc",
@@ -420,7 +419,7 @@ export function TenderItemsTable({ form, editable, orgId }: TenderItemsTableProp
         },
       },
     ],
-    [editable, orgId, handleDuplicateRow, handleDeleteRow, rows.length]
+    [editable, orgId, handleDuplicateRow, handleDeleteRow, rows.length],
   );
 
   return (
@@ -428,8 +427,7 @@ export function TenderItemsTable({ form, editable, orgId }: TenderItemsTableProp
       <CardHeader>
         <CardTitle className="text-base font-semibold">Propuesta Económica</CardTitle>
         <CardDescription>
-          Detalla cada partida ofertada. Haz clic en las celdas para editar. Los totales se
-          calculan automáticamente.
+          Detalla cada partida ofertada. Haz clic en las celdas para editar. Los totales se calculan automáticamente.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -465,12 +463,7 @@ export function TenderItemsTable({ form, editable, orgId }: TenderItemsTableProp
 
         {editable && (
           <div className="flex justify-start gap-2 pt-2">
-            <Button
-              onClick={handleAddRow}
-              startIcon={<Plus className="h-4 w-4" />}
-              variant="outlined"
-              size="medium"
-            >
+            <Button onClick={handleAddRow} startIcon={<Plus className="h-4 w-4" />} variant="outlined" size="medium">
               Añadir ítem
             </Button>
           </div>
@@ -524,9 +517,9 @@ export function TenderItemsTable({ form, editable, orgId }: TenderItemsTableProp
         {editable && (
           <Box sx={{ bgcolor: "info.50", p: 2, borderRadius: 1 }}>
             <Typography variant="caption" color="text.secondary">
-              <strong>Tip:</strong> Haz doble clic en una celda para editarla. Presiona Enter para
-              guardar los cambios o Escape para cancelar. La columna &quot;Producto/Servicio&quot;
-              permite buscar y auto-llenar los datos desde tu catálogo.
+              <strong>Tip:</strong> Haz doble clic en una celda para editarla. Presiona Enter para guardar los cambios o
+              Escape para cancelar. La columna &quot;Producto/Servicio&quot; permite buscar y auto-llenar los datos
+              desde tu catálogo.
             </Typography>
           </Box>
         )}

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 import { getUserEmpresaId } from "@/lib/utils/auth-helpers";
+
 import { TenderListShell } from "./_components/tender-list-shell";
 
 export default async function TendersPage() {

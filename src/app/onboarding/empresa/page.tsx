@@ -1,33 +1,22 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
+import { handleRNCChange, handleCedulaChange, handleRNCPaste, handleCedulaPaste } from "@/lib/utils/formatters";
 import { empresaSchema, type EmpresaInput } from "@/lib/validations/auth";
-import {
-  handleRNCChange,
-  handleCedulaChange,
-  handleRNCPaste,
-  handleCedulaPaste,
-} from "@/lib/utils/formatters";
 
 export default function OnboardingEmpresa() {
   const router = useRouter();
@@ -110,10 +99,10 @@ export default function OnboardingEmpresa() {
   };
 
   return (
-    <div className="bg-background flex min-h-screen items-center justify-center px-4 py-8 md:px-8 overflow-x-hidden">
+    <div className="bg-background flex min-h-screen items-center justify-center overflow-x-hidden px-4 py-8 md:px-8">
       <div className="w-full max-w-2xl space-y-8 py-12">
         <div className="space-y-4 text-center">
-          <div className="relative mx-auto h-20 w-20 mb-4">
+          <div className="relative mx-auto mb-4 h-20 w-20">
             <Image src="/logo.png" alt="Formulici Logo" fill className="object-contain" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight">Datos de tu Empresa</h1>

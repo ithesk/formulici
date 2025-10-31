@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,16 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createProductSchema, type CreateProductInput } from "@/lib/validations/product";
@@ -103,9 +96,7 @@ export function ProductCreateModal({
       form.reset();
     } catch (error) {
       console.error("[ProductCreateModal] Error:", error);
-      toast.error(
-        error instanceof Error ? error.message : "Error al crear el producto"
-      );
+      toast.error(error instanceof Error ? error.message : "Error al crear el producto");
     } finally {
       setIsSubmitting(false);
     }
@@ -117,8 +108,7 @@ export function ProductCreateModal({
         <DialogHeader>
           <DialogTitle>Crear nuevo producto</DialogTitle>
           <DialogDescription>
-            Agrega un nuevo producto o servicio a tu catálogo. Este se guardará para futuras
-            licitaciones.
+            Agrega un nuevo producto o servicio a tu catálogo. Este se guardará para futuras licitaciones.
           </DialogDescription>
         </DialogHeader>
 
@@ -131,11 +121,7 @@ export function ProductCreateModal({
                 <FormItem>
                   <FormLabel>Nombre del producto *</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="Laptop HP ProBook 450 G10"
-                      {...field}
-                      disabled={isSubmitting}
-                    />
+                    <Input placeholder="Laptop HP ProBook 450 G10" {...field} disabled={isSubmitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -156,9 +142,7 @@ export function ProductCreateModal({
                       disabled={isSubmitting}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Descripción detallada del producto o servicio
-                  </FormDescription>
+                  <FormDescription>Descripción detallada del producto o servicio</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -172,11 +156,7 @@ export function ProductCreateModal({
                   <FormItem>
                     <FormLabel>Código UNSPSC</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="43211503"
-                        {...field}
-                        disabled={isSubmitting}
-                      />
+                      <Input placeholder="43211503" {...field} disabled={isSubmitting} />
                     </FormControl>
                     <FormDescription>Código de clasificación estándar</FormDescription>
                     <FormMessage />
@@ -191,11 +171,7 @@ export function ProductCreateModal({
                   <FormItem>
                     <FormLabel>Categoría</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="Equipos informáticos"
-                        {...field}
-                        disabled={isSubmitting}
-                      />
+                      <Input placeholder="Equipos informáticos" {...field} disabled={isSubmitting} />
                     </FormControl>
                     <FormDescription>Grupo o categoría del producto</FormDescription>
                     <FormMessage />
@@ -210,12 +186,7 @@ export function ProductCreateModal({
                   <FormItem>
                     <FormLabel>Unidad de medida *</FormLabel>
                     <FormControl>
-                      <Input
-                        list="unidades-comunes"
-                        placeholder="Unidad"
-                        {...field}
-                        disabled={isSubmitting}
-                      />
+                      <Input list="unidades-comunes" placeholder="Unidad" {...field} disabled={isSubmitting} />
                     </FormControl>
                     <datalist id="unidades-comunes">
                       {UNIDADES_COMUNES.map((unidad) => (
@@ -284,12 +255,7 @@ export function ProductCreateModal({
             </div>
 
             <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                disabled={isSubmitting}
-              >
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={isSubmitting}>

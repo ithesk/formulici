@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import { useRouter, useSearchParams } from "next/navigation";
+
 import { toast } from "sonner";
 
-import { BrandingForm, type SignAsset } from "./_components/branding-form";
 import { createClient } from "@/lib/supabase/client";
 import { fetchCurrentCompany, type CurrentCompany } from "@/lib/utils/current-company";
+
+import { BrandingForm, type SignAsset } from "./_components/branding-form";
 
 export default function BrandingSetupPage() {
   const router = useRouter();
@@ -46,14 +49,14 @@ export default function BrandingSetupPage() {
             .eq("id", companyOverride)
             .maybeSingle();
 
-            if (!error && empresa) {
-              resolvedCompany = {
-                id: empresa.id,
-                nombre_empresa: empresa.nombre_empresa,
-                branding_completed: empresa.branding_completed,
-              };
-              console.log("[BrandingSetupPage] Empresa encontrada vía override:", resolvedCompany);
-            }
+          if (!error && empresa) {
+            resolvedCompany = {
+              id: empresa.id,
+              nombre_empresa: empresa.nombre_empresa,
+              branding_completed: empresa.branding_completed,
+            };
+            console.log("[BrandingSetupPage] Empresa encontrada vía override:", resolvedCompany);
+          }
         }
 
         if (!resolvedCompany) {
@@ -67,9 +70,7 @@ export default function BrandingSetupPage() {
 
         const { data: existingAssets, error: assetsError } = await supabase
           .from("sign_assets")
-          .select(
-            "id, org_id, tipo, storage_path, archivo_url, ancho_mm, alto_mm, opacidad, posicion_por_plantilla"
-          )
+          .select("id, org_id, tipo, storage_path, archivo_url, ancho_mm, alto_mm, opacidad, posicion_por_plantilla")
           .eq("org_id", resolvedCompany.id);
 
         if (assetsError) {
@@ -99,8 +100,8 @@ export default function BrandingSetupPage() {
     return (
       <div className="bg-background flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
-          <p className="mt-4 text-muted-foreground">Cargando identidad visual...</p>
+          <div className="border-primary mx-auto h-12 w-12 animate-spin rounded-full border-b-2" />
+          <p className="text-muted-foreground mt-4">Cargando identidad visual...</p>
         </div>
       </div>
     );

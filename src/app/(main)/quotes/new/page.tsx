@@ -1,10 +1,12 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+
+import { ArrowLeft } from "lucide-react";
+
+import { QuoteForm } from "@/components/quotes/quote-form";
+import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { getUserEmpresaId } from "@/lib/utils/auth-helpers";
-import { QuoteForm } from "@/components/quotes/quote-form";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 export default async function NewQuotePage() {
   const supabase = await createClient();
@@ -35,8 +37,8 @@ export default async function NewQuotePage() {
           </Link>
           <h1 className="text-3xl font-bold text-gray-900">Nueva Cotización</h1>
           <p className="mt-2 text-gray-600">
-            Cree una nueva cotización o propuesta económica tipo Odoo con productos, descuentos y cálculo automático
-            de ITBIS.
+            Cree una nueva cotización o propuesta económica tipo Odoo con productos, descuentos y cálculo automático de
+            ITBIS.
           </p>
         </div>
 

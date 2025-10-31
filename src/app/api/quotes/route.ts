@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+
 import { createClient } from "@/lib/supabase/server";
 import { getUserEmpresaId } from "@/lib/utils/auth-helpers";
-import { quoteFormSchema } from "@/lib/validations/quote";
 import { calculateQuoteTotals } from "@/lib/utils/calculations";
+import { quoteFormSchema } from "@/lib/validations/quote";
 
 // POST /api/quotes - Create new quote
 export async function POST(request: NextRequest) {
@@ -29,10 +30,7 @@ export async function POST(request: NextRequest) {
     const validation = quoteFormSchema.safeParse(body);
 
     if (!validation.success) {
-      return NextResponse.json(
-        { error: "Datos inválidos", details: validation.error.flatten() },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Datos inválidos", details: validation.error.flatten() }, { status: 400 });
     }
 
     const quoteData = validation.data;
@@ -44,7 +42,7 @@ export async function POST(request: NextRequest) {
         unitPrice: line.unitPrice,
         discount: line.discount,
         taxRate: line.taxRate,
-      }))
+      })),
     );
 
     // Start transaction: create quote header
@@ -72,10 +70,7 @@ export async function POST(request: NextRequest) {
 
     if (quoteError) {
       console.error("[POST /api/quotes] Error creating quote:", quoteError);
-      return NextResponse.json(
-        { error: "Error al crear cotización", details: quoteError.message },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "Error al crear cotización", details: quoteError.message }, { status: 500 });
     }
 
     // Insert quote lines
@@ -100,7 +95,7 @@ export async function POST(request: NextRequest) {
       await supabase.from("quotes").delete().eq("id", quote.id);
       return NextResponse.json(
         { error: "Error al crear líneas de cotización", details: linesError.message },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -134,7 +129,11 @@ export async function GET(request: NextRequest) {
     const limit = Number.parseInt(searchParams.get("limit") || "20", 10);
     const offset = Number.parseInt(searchParams.get("offset") || "0", 10);
 
-    const { data: quotes, error, count } = await supabase
+    const {
+      data: quotes,
+      error,
+      count,
+    } = await supabase
       .from("quotes")
       .select("*", { count: "exact" })
       .eq("org_id", orgId)
@@ -143,10 +142,7 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       console.error("[GET /api/quotes] Error fetching quotes:", error);
-      return NextResponse.json(
-        { error: "Error al buscar cotizaciones", details: error.message },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "Error al buscar cotizaciones", details: error.message }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -157,9 +153,6 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("[GET /api/quotes] Unexpected error:", error);
-    return NextResponse.json(
-      { error: "Error inesperado al buscar cotizaciones" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error inesperado al buscar cotizaciones" }, { status: 500 });
   }
 }

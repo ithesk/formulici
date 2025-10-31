@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+
 import { Building2, UserPlus, ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -63,8 +65,8 @@ export default function SetupPage() {
     return (
       <div className="bg-background flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">Cargando...</p>
+          <div className="border-primary mx-auto h-12 w-12 animate-spin rounded-full border-b-2"></div>
+          <p className="text-muted-foreground mt-4">Cargando...</p>
         </div>
       </div>
     );
@@ -73,23 +75,23 @@ export default function SetupPage() {
   return (
     <div className="bg-background flex min-h-screen items-center justify-center p-8">
       <div className="w-full max-w-4xl space-y-8">
-        <div className="text-center space-y-4">
+        <div className="space-y-4 text-center">
           <div className="relative mx-auto h-20 w-20">
             <Image src="/logo.png" alt="Formulici Logo" fill className="object-contain" />
           </div>
           <h1 className="text-4xl font-bold tracking-tight">Configura tu cuenta</h1>
-          {userName && <p className="text-xl text-muted-foreground">¡Hola, {userName}!</p>}
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+          {userName && <p className="text-muted-foreground text-xl">¡Hola, {userName}!</p>}
+          <p className="text-muted-foreground mx-auto max-w-2xl">
             Formulici te permite trabajar con una empresa o crear una nueva. Elige cómo deseas comenzar.
           </p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <Card className="hover:border-primary transition-colors cursor-pointer group">
+          <Card className="hover:border-primary group cursor-pointer transition-colors">
             <CardHeader>
               <div className="flex items-center justify-between">
-                <Building2 className="h-10 w-10 text-primary" />
-                <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                <Building2 className="text-primary h-10 w-10" />
+                <ArrowRight className="text-muted-foreground group-hover:text-primary h-5 w-5 transition-all group-hover:translate-x-1" />
               </div>
               <CardTitle className="text-2xl">Crear una empresa nueva</CardTitle>
               <CardDescription className="text-base">
@@ -97,7 +99,7 @@ export default function SetupPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ul className="space-y-2 text-sm text-muted-foreground mb-6">
+              <ul className="text-muted-foreground mb-6 space-y-2 text-sm">
                 <li className="flex items-start">
                   <span className="mr-2">•</span>
                   <span>Acceso completo como administrador</span>
@@ -115,21 +117,17 @@ export default function SetupPage() {
                   <span>Invita a tu equipo de trabajo</span>
                 </li>
               </ul>
-              <Button
-                className="w-full"
-                size="lg"
-                onClick={() => router.push("/setup/create")}
-              >
+              <Button className="w-full" size="lg" onClick={() => router.push("/setup/create")}>
                 Crear mi empresa
               </Button>
             </CardContent>
           </Card>
 
-          <Card className="hover:border-primary transition-colors cursor-pointer group">
+          <Card className="hover:border-primary group cursor-pointer transition-colors">
             <CardHeader>
               <div className="flex items-center justify-between">
-                <UserPlus className="h-10 w-10 text-primary" />
-                <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                <UserPlus className="text-primary h-10 w-10" />
+                <ArrowRight className="text-muted-foreground group-hover:text-primary h-5 w-5 transition-all group-hover:translate-x-1" />
               </div>
               <CardTitle className="text-2xl">Unirme a una empresa existente</CardTitle>
               <CardDescription className="text-base">
@@ -137,7 +135,7 @@ export default function SetupPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ul className="space-y-2 text-sm text-muted-foreground mb-6">
+              <ul className="text-muted-foreground mb-6 space-y-2 text-sm">
                 <li className="flex items-start">
                   <span className="mr-2">•</span>
                   <span>Únete con un enlace de invitación</span>
@@ -155,12 +153,7 @@ export default function SetupPage() {
                   <span>Comienza a trabajar con tu equipo</span>
                 </li>
               </ul>
-              <Button
-                className="w-full"
-                size="lg"
-                variant="outline"
-                onClick={() => router.push("/setup/join")}
-              >
+              <Button className="w-full" size="lg" variant="outline" onClick={() => router.push("/setup/join")}>
                 Unirme a empresa
               </Button>
             </CardContent>
@@ -168,7 +161,7 @@ export default function SetupPage() {
         </div>
 
         <div className="text-center">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             ¿Necesitas ayuda?{" "}
             <a href="mailto:soporte@formulici.com" className="text-primary hover:underline">
               Contáctanos

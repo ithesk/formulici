@@ -38,10 +38,7 @@ function extractFromRpc(data: unknown): CurrentCompany | null {
   return null;
 }
 
-export async function fetchCurrentCompany(
-  supabase: Client,
-  userId: string
-): Promise<CurrentCompany | null> {
+export async function fetchCurrentCompany(supabase: Client, userId: string): Promise<CurrentCompany | null> {
   try {
     console.log("[fetchCurrentCompany] Calling get_current_company RPC");
     const { data: rpcData, error: rpcError } = await supabase.rpc("get_current_company");

@@ -1,19 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { useForm, FormProvider } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+
 import { useRouter } from "next/navigation";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { FileText, Save, Send } from "lucide-react";
+import { useForm, FormProvider } from "react-hook-form";
+import { toast } from "sonner";
+
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { quoteFormSchema, type QuoteFormData } from "@/lib/validations/quote";
+
 import { QuoteLinesTable } from "./quote-lines-table";
 import { TotalsBox } from "./totals-box";
-import { quoteFormSchema, type QuoteFormData } from "@/lib/validations/quote";
-import { toast } from "sonner";
-import { FileText, Save, Send } from "lucide-react";
 
 export function QuoteForm() {
   const router = useRouter();
@@ -110,9 +114,7 @@ export function QuoteForm() {
                   placeholder="Nombre del cliente"
                   className={errors.clientName ? "border-red-500" : ""}
                 />
-                {errors.clientName && (
-                  <p className="text-sm text-red-500">{errors.clientName.message}</p>
-                )}
+                {errors.clientName && <p className="text-sm text-red-500">{errors.clientName.message}</p>}
               </div>
 
               <div className="space-y-2">
@@ -138,22 +140,13 @@ export function QuoteForm() {
 
               <div className="space-y-2">
                 <Label htmlFor="tenderName">Licitación (Opcional)</Label>
-                <Input
-                  id="tenderName"
-                  {...register("tenderName")}
-                  placeholder="Nombre de la licitación"
-                />
+                <Input id="tenderName" {...register("tenderName")} placeholder="Nombre de la licitación" />
               </div>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="notes">Notas</Label>
-              <Textarea
-                id="notes"
-                {...register("notes")}
-                placeholder="Notas adicionales (opcional)"
-                rows={3}
-              />
+              <Textarea id="notes" {...register("notes")} placeholder="Notas adicionales (opcional)" rows={3} />
             </div>
           </CardContent>
         </Card>
@@ -163,8 +156,8 @@ export function QuoteForm() {
           <CardHeader>
             <CardTitle>Productos y Servicios</CardTitle>
             <CardDescription>
-              Agregue los productos y servicios a cotizar. Puede buscar productos existentes o crear nuevos
-              directamente desde la tabla.
+              Agregue los productos y servicios a cotizar. Puede buscar productos existentes o crear nuevos directamente
+              desde la tabla.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -180,32 +173,18 @@ export function QuoteForm() {
                 <CardTitle>Acciones</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Button
-                  type="submit"
-                  className="w-full bg-blue-600 hover:bg-blue-700"
-                  disabled={isSaving}
-                >
+                <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={isSaving}>
                   <Save className="mr-2 h-4 w-4" />
                   {isSaving ? "Guardando..." : "Guardar Borrador"}
                 </Button>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleGeneratePDF}
-                    disabled={isSaving}
-                  >
+                  <Button type="button" variant="outline" onClick={handleGeneratePDF} disabled={isSaving}>
                     <FileText className="mr-2 h-4 w-4" />
                     Generar PDF
                   </Button>
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleSend}
-                    disabled={isSaving}
-                  >
+                  <Button type="button" variant="outline" onClick={handleSend} disabled={isSaving}>
                     <Send className="mr-2 h-4 w-4" />
                     Enviar
                   </Button>

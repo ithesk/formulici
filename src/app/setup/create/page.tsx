@@ -1,34 +1,23 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useState, useEffect } from "react";
+
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
 import { fetchCurrentCompany } from "@/lib/utils/current-company";
+import { handleRNCChange, handleCedulaChange, handleRNCPaste, handleCedulaPaste } from "@/lib/utils/formatters";
 import { empresaSchema, type EmpresaInput } from "@/lib/validations/auth";
-import {
-  handleRNCChange,
-  handleCedulaChange,
-  handleRNCPaste,
-  handleCedulaPaste,
-} from "@/lib/utils/formatters";
 
 export default function CrearEmpresaPage() {
   const router = useRouter();
@@ -153,18 +142,18 @@ export default function CrearEmpresaPage() {
     return (
       <div className="bg-background flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">Verificando autenticación...</p>
+          <div className="border-primary mx-auto h-12 w-12 animate-spin rounded-full border-b-2"></div>
+          <p className="text-muted-foreground mt-4">Verificando autenticación...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-background flex min-h-screen items-center justify-center px-4 py-8 md:px-8 overflow-x-hidden">
+    <div className="bg-background flex min-h-screen items-center justify-center overflow-x-hidden px-4 py-8 md:px-8">
       <div className="w-full max-w-2xl space-y-8 py-12">
         <div className="space-y-4 text-center">
-          <div className="relative mx-auto h-20 w-20 mb-4">
+          <div className="relative mx-auto mb-4 h-20 w-20">
             <Image src="/logo.png" alt="Formulici Logo" fill className="object-contain" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight">Datos de tu Empresa</h1>

@@ -11,7 +11,7 @@ import type { Invitacion, RolUsuario } from "@/types/database";
 export async function createInvitacion(
   empresaId: string,
   email: string,
-  rol: RolUsuario
+  rol: RolUsuario,
 ): Promise<{ invitacion?: Invitacion; error?: string }> {
   try {
     const supabase = await createClient();
@@ -41,11 +41,7 @@ export async function createInvitacion(
     }
 
     // Verificar que el email no esté ya registrado en la empresa
-    const { data: perfilExistente } = await supabase
-      .from("perfiles")
-      .select("id")
-      .eq("id", user.id)
-      .single();
+    const { data: perfilExistente } = await supabase.from("perfiles").select("id").eq("id", user.id).single();
 
     if (perfilExistente) {
       const { data: yaEnEmpresa } = await supabase
@@ -100,9 +96,7 @@ export async function createInvitacion(
 /**
  * Acepta una invitación y añade al usuario a la empresa
  */
-export async function acceptInvitacion(
-  token: string
-): Promise<{ success?: boolean; error?: string }> {
+export async function acceptInvitacion(token: string): Promise<{ success?: boolean; error?: string }> {
   try {
     const supabase = await createClient();
 
@@ -141,14 +135,12 @@ export async function acceptInvitacion(
     }
 
     // Crear la relación usuario-empresa
-    const { error: relacionError } = await supabase
-      .from("usuarios_empresa")
-      .insert({
-        usuario_id: user.id,
-        empresa_id: invitacion.empresa_id,
-        rol: invitacion.rol,
-        activo: true,
-      });
+    const { error: relacionError } = await supabase.from("usuarios_empresa").insert({
+      usuario_id: user.id,
+      empresa_id: invitacion.empresa_id,
+      rol: invitacion.rol,
+      activo: true,
+    });
 
     if (relacionError) {
       console.error("Error creando relación usuario-empresa:", relacionError);
@@ -177,7 +169,7 @@ export async function acceptInvitacion(
  * Obtiene las invitaciones pendientes de una empresa
  */
 export async function getInvitacionesPendientes(
-  empresaId: string
+  empresaId: string,
 ): Promise<{ invitaciones?: Invitacion[]; error?: string }> {
   try {
     const supabase = await createClient();
